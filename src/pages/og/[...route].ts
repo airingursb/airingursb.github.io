@@ -14,10 +14,13 @@ const notoSansSCBold = fs.readFileSync('src/assets/fonts/NotoSansSC-Bold.ttf');
 const notoSansSCRegular = fs.readFileSync('src/assets/fonts/NotoSansSC-Regular.ttf');
 const jetBrainsMono = fs.readFileSync('src/assets/fonts/JetBrainsMono-Medium.ttf');
 
-// Load avatar
-const avatarData = await fetch('https://avatars.githubusercontent.com/u/10513408?v=4&s=80')
-  .then((res) => res.arrayBuffer());
-const avatarBase64 = `data:image/jpeg;base64,${Buffer.from(avatarData).toString('base64')}`;
+// Load avatar from a committed local file so the build never depends on the
+// network, and derive the MIME type from the bytes: GitHub switched this avatar
+// to PNG while the old code hard-coded image/jpeg, which made satori throw
+// "Invalid JPEG" on every OG route.
+const avatarData = fs.readFileSync('src/assets/og/avatar.png');
+const avatarMime = avatarData[0] === 0xff && avatarData[1] === 0xd8 ? 'image/jpeg' : 'image/png';
+const avatarBase64 = `data:${avatarMime};base64,${avatarData.toString('base64')}`;
 
 function extractExcerpt(path: string): string {
   const raw = fs.readFileSync(path, 'utf-8');
