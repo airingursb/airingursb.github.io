@@ -2087,3 +2087,13 @@
 - [ ] 邮件内封面、按钮、主题与全部专栏链接有期号/位置 UTM，保留锚点；不携带订阅者邮箱或凭证。
 - [ ] 已签名的发送/投递/打开/点击/退信/投诉/延迟/失败/抑制回调正确归到周刊期号及语言；统计后端失败返回 503，非法签名拒绝。
 - [ ] 点击退订/切换语言仅记录动作类别，事件与日志中不包含 token 或收件人地址。
+
+## 首页 · Alice 新作卡片
+- [ ] 桌面（≥768px）：Alice 卡片通栏，位于 intro 之后、GitHub/MoFlow 之前；左文案右三机扇形截图，右侧手机不被裁切
+- [ ] hover 卡片：三张截图扇形展开；「即将上架」徽标圆点有呼吸动画（prefers-reduced-motion 下关闭）
+- [ ] 移动端（390px）：截图在文案下方，链接按钮不折行，无横向滚动
+- [ ] 中英切换：sec_project_new / al_* 文案正确切换
+- [ ] 链接指向 https://alice.ursb.me；「订阅上架通知 / Notify me at launch」按钮跳到 https://alice.ursb.me/#notify
+- [ ] MoFlow 卡片链接为 https://moflow.ursb.me，MoneyWise 卡片链接为 https://moneywise.ursb.me/
+- [ ] 英文模式下 Alice 三张截图切换为 `*.en.webp`（真实英文界面），alt 也切换为英文；切回中文恢复中文截图
+- [ ] 英文模式下 Alice 卡片 4 个链接都指向 https://alice.ursb.me/en/（订阅按钮指向 /en/#notify），切回中文恢复中文站

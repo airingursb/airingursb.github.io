@@ -1,3 +1,5 @@
+import { coverCheck, repairReadingCovers } from './reading-covers';
+
 export interface ReadingItem {
   id: string;
   slug: string;
@@ -38,7 +40,17 @@ const SELECT = [
   'updated_at',
 ].join(',');
 
-export async function fetchReadingItems(limit = 1000): Promise<ReadingItem[]> {
+// Every reading page calls this, so fetch + cover-check once per build and
+// hand out slices. A missing R2 cover would otherwise crash the image build.
+let allItemsPromise: Promise<ReadingItem[]> | null = null;
+
+export function fetchReadingItems(limit = 1000): Promise<ReadingItem[]> {
+  allItemsPromise ??= loadReadingItems();
+  const n = Math.min(1000, Math.max(1, limit));
+  return allItemsPromise.then((items) => items.slice(0, n));
+}
+
+async function loadReadingItems(): Promise<ReadingItem[]> {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.warn('[reading] Supabase env not set, returning an empty list');
     return [];
@@ -48,7 +60,7 @@ export async function fetchReadingItems(limit = 1000): Promise<ReadingItem[]> {
     select: SELECT,
     is_visible: 'eq.true',
     order: 'saved_at.desc,id.desc',
-    limit: String(Math.min(1000, Math.max(1, limit))),
+    limit: '1000',
   });
 
   try {
@@ -62,7 +74,10 @@ export async function fetchReadingItems(limit = 1000): Promise<ReadingItem[]> {
       console.error('[reading] Supabase fetch failed:', response.status, await response.text());
       return [];
     }
-    return await response.json();
+    const rows: ReadingItem[] = await response.json();
+    const { items, warnings } = await repairReadingCovers(rows, coverCheck);
+    warnings.forEach((w) => console.warn(w));
+    return items;
   } catch (error) {
     console.error('[reading] Supabase fetch threw:', error);
     return [];
