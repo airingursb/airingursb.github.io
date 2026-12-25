@@ -2625,3 +2625,9 @@
 - [ ] 英文模式下 Alice 三张截图切换为 `*.en.webp`（真实英文界面），alt 也切换为英文；切回中文恢复中文截图
 - [ ] 英文模式下 Alice 卡片 4 个链接都指向 https://alice.ursb.me/en/（订阅按钮指向 /en/#notify），切回中文恢复中文站
 - [ ] Projects 卡片：MoFlow 官网为 https://moflow.ursb.me，MoneyWise 官网为 https://moneywise.ursb.me/
+
+### 马六甲微缩老城
+- [ ] 中英文博客订阅框下的马六甲入口分别打开 `/diorama/melaka/`、`/en/diorama/melaka/`，列表页不加载模型，返回博客链接语言一致。
+- [ ] 桌面和手机默认视角能看到完整底座、红教堂、钟楼、彩色店屋、游船和花车。
+- [ ] 拖动旋转、滚轮或双指缩放、加减按钮和复位有效。聚焦画布后方向键、加减键和 0 也可操作。
+- [ ] GLB 下载可用。禁用 WebGL 或模拟模型请求失败时保留静态预览和下载链接。

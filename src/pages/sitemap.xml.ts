@@ -44,6 +44,7 @@ export async function GET(context: APIContext) {
   const bilingualStaticPages = [
     { zh: '/echo/', en: '/en/echo/', changefreq: 'monthly', priority: '0.8' },
     { zh: '/blog/', en: '/en/blog/', changefreq: 'daily', priority: '0.9' },
+    { zh: '/diorama/melaka/', en: '/en/diorama/melaka/', changefreq: 'monthly', priority: '0.5' },
     { zh: '/archive/', en: '/en/archive/', changefreq: 'weekly', priority: '0.7' },
     { zh: '/moments/', en: '/en/moments/', changefreq: 'daily', priority: '0.7' },
     { zh: '/friends/', en: '/en/friends/', changefreq: 'monthly', priority: '0.5' },
