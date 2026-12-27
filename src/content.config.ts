@@ -34,7 +34,7 @@ const noteSchema = z.object({
   interactive: z.boolean().default(false),
   summary: z.string(),
   // Field Notes topic shown on /notes (filters + card kicker). See src/lib/field-notes.ts.
-  topic: z.enum(['ai', 'browser', 'runtime', 'net', 'gfx', 'eng', 'play']).optional(),
+  topic: z.enum(['ai', 'browser', 'runtime', 'net', 'gfx', 'eng', 'design', 'play']).optional(),
   // Optional card image (used by the Playbook pieces on /notes).
   cover: z.string().optional(),
   // Optional route shown beside the featured (newest) note on /notes.

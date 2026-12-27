@@ -2,12 +2,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const TOPICS = ['ai', 'browser', 'runtime', 'net', 'gfx', 'eng', 'play'] as const;
+export const TOPICS = ['ai', 'browser', 'runtime', 'net', 'gfx', 'eng', 'design', 'play'] as const;
 export type Topic = (typeof TOPICS)[number];
 
 const TOPIC_LABELS: Record<'zh' | 'en', Record<Topic, string>> = {
-  zh: { ai: 'AI 与 Agent', browser: '浏览器', runtime: '运行时', net: '网络', gfx: '图形', eng: '工程实践', play: '小品' },
-  en: { ai: 'AI & Agents', browser: 'Browser', runtime: 'Runtimes', net: 'Networking', gfx: 'Graphics', eng: 'Engineering', play: 'Playbook' },
+  zh: { ai: 'AI 与 Agent', browser: '浏览器', runtime: '运行时', net: '网络', gfx: '图形', eng: '工程实践', design: '设计', play: '小品' },
+  en: { ai: 'AI & Agents', browser: 'Browser', runtime: 'Runtimes', net: 'Networking', gfx: 'Graphics', eng: 'Engineering', design: 'Design', play: 'Playbook' },
 };
 
 export function topicLabel(topic: string | undefined, lang: 'zh' | 'en'): string {
