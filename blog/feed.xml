@@ -1,210 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/feed.xsl" type="text/xsl"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Airing 的博客</title><description>Airing - INFJ | Blogger | Full-stack engineer | SG</description><link>https://ursb.me/</link><language>zh-cn</language><item><title>从 Kopi 到 Nguyễn：东南亚互联网的文字设计</title><link>https://ursb.me/posts/sea-type/</link><guid isPermaLink="true">https://ursb.me/posts/sea-type/</guid><description>在新加坡点一杯咖啡，顺便给卖咖啡的 App 做个国际化。</description><pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;在新加坡，点一杯不加糖的黑咖啡，应该怎么说？&lt;/p&gt;
-&lt;p&gt;Kopi？加了炼乳。Kopi O？这回倒是黑咖啡了，里面有糖……&lt;/p&gt;
-&lt;p&gt;答案是 &lt;strong&gt;Kopi O Kosong&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;去年从深圳搬来新加坡，在&lt;a href=&quot;/posts/weekly-29/&quot;&gt;那一期月刊&lt;/a&gt;里写了很长一段，讲自己出国前的种种纠结。今天写点更具体的小事，先请大家喝杯咖啡。下面这个点单台默认是一杯标准的南洋 Kopi，你可以按自己的口味改——选好了不用管它，文章末尾咱们再结账。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;默认是炼乳加正常甜的 Kopi。试着点一杯「加淡奶、不加糖的冰咖啡」，顺便看看为什么「炼乳 + 不加糖」被锁死了。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;h2&gt;一杯 Kopi 里的数据模型&lt;/h2&gt;
-&lt;p&gt;我觉得南洋咖啡点单词法里最有意思的，是「少甜」。&lt;/p&gt;
-&lt;p&gt;假设让我给一家咖啡店写个点单程序，直觉上很简单：奶底一个枚举，甜度一个枚举，冷热一个布尔值，三组字段正交组合，搞定。产品经理再提个需求，加个「少甜」，那就在正常和不加糖之间插一项嘛。&lt;/p&gt;
-&lt;p&gt;好了，现在有个人要点一杯「加炼乳、不加糖」的咖啡。&lt;/p&gt;
-&lt;p&gt;怎么做呢？炼乳本身就是甜的。在咖啡店里要「少甜」（Siew Dai），师傅的做法其实是少舀一勺炼乳，于是奶味也跟着变淡了。想要保留奶味、又不额外加糖，必须换成本身无糖的淡奶，也就是 &lt;code&gt;Kopi C Kosong&lt;/code&gt;（其中的 C 来自本地最常见的三花淡奶 Carnation）。&lt;/p&gt;
-&lt;p&gt;刚刚在数据库里还互相独立的两个字段，一落到真实生活里，突然就有了物理耦合。而且这还只是按&lt;a href=&quot;https://www.visitsingapore.com/things-to-do/dining/local-food-and-drinks/order-coffee-like-a-local/&quot;&gt;新加坡旅游局的点单指南&lt;/a&gt;做过简化的版本——实际在咖啡店还可以调浓淡（Gao / Po）、换成茶（Teh），甚至咖啡和茶兑在一起喝（Yuan Yang）。&lt;/p&gt;
-&lt;p&gt;前段时间收藏了 Cuvii 的&lt;a href=&quot;https://cuvii.dev/notes/zh/typography/&quot;&gt;《字体排版》&lt;/a&gt;，读的时候在里面拖来拖去玩了好久。正好也想试试这种可交互的写法，索性就拿这家不存在的咖啡店做个实验：假设现在要把它的点单 App 一路开到马来西亚、印尼、菲律宾、泰国和越南，看看一路上，那些写在屏幕上的文字会怎样反过来重塑你的设计、代码和业务模型。&lt;/p&gt;
-&lt;p&gt;除了注明出处的真实案例，文中的界面和对话都是为了演示写的。东南亚每个国家内部也远不止一种语言，这里只挑了互联网产品里最常撞见的几种来拆解。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;装不下的字：横向膨胀与纵向叠加&lt;/h2&gt;
-&lt;p&gt;国际化里最先暴露出来的，往往不是翻译错了，而是物理空间不够用了。中文是信息密度极高的方块字，一旦离开汉字圈，文字不仅会往两边长，还会往上下长，甚至连「哪里可以换行」的底层假设都会失效。&lt;/p&gt;
-&lt;h3&gt;加入购物车，和 2.3 倍的文本膨胀&lt;/h3&gt;
-&lt;p&gt;做前端这么多年，有一句话我相信很多同学都听过，叫「这个按钮的宽度能不能固定一下」。&lt;/p&gt;
-&lt;p&gt;能。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;默认按正文算的 120 px 宽度、16 px 字号渲染，红线是设计稿边界。试着切换「确认取消订单」，再把策略改成换行或自适应。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;现在不能了。&lt;/p&gt;
-&lt;p&gt;中文的「加入购物车」五个字，字号 16 px，正文大约 80 px，左右各留 12 px 内边距，一共 104 px。设计稿上给个 120 px，还挺宽裕。但一滚到上面的实验台你就会发现，同样 120 px 的红线，一到东南亚立刻全线溃败：印尼语的 &lt;em&gt;Tambahkan ke keranjang&lt;/em&gt; 膨胀到了中文的 2.3 倍，越南语也有 1.7 倍。&lt;/p&gt;
-&lt;p&gt;这背后有个规律：文案越短，膨胀得越夸张。W3C 有篇&lt;a href=&quot;https://www.w3.org/International/articles/article-text-size&quot;&gt;讲译文长度的文章&lt;/a&gt;引过 IBM 的一张表，从英文翻到欧洲语言，10 个字符以内的短词平均会变成原来的 200%～300%，超过 70 个字符的长段落只有 130%。那张表的源语言是英文，中文做源语言只会更吃亏：一个汉字顶一个音节，两到五个字的按钮、Tab 和角标，翻出去几乎没有不变长的。&lt;/p&gt;
-&lt;p&gt;更麻烦的是截断。印尼语的 &lt;em&gt;Tambahkan ke keranjang&lt;/em&gt; 被切掉尾巴后，用户看到的是 &lt;code&gt;Tambahkan ke ...&lt;/code&gt;——「添加到……」。把宾语切没了。购物车旁边如果还有个小推车图标，用户勉强还能猜；但你点一下上面实验里的「确认取消订单」试试——确认取消订单、确认取消退款、确认关闭自动续费，前半截长得一模一样，核心差异全在后半截。到了支付和退款这种地方，用户点下去之前根本不知道自己在确认什么。&lt;/p&gt;
-&lt;p&gt;工程上的应对其实很朴素：按钮永远用 &lt;code&gt;min-width&lt;/code&gt; 而不是定死 &lt;code&gt;width&lt;/code&gt;，允许在极端窄屏下折行或由图标分担语义；更重要的是，在评审设计稿时，就用印尼语或德语这类「长语种」作为压力测试文案塞进组件里。特别是旁边还站着一个价格数字的时候——文案会长，金额也会长，两个凑到一起挤在一行里，那才叫热闹。这个坑先留着，一会儿结账的时候再看。&lt;/p&gt;
-&lt;h3&gt;往上长的字：泰文的四层垂直空间&lt;/h3&gt;
-&lt;p&gt;刚刚一直在算横向宽度，现在把视线转到纵向。看下这几个泰文字。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;上半部分是泰文的四层结构。下半部分是「买家地址」，默认 16 px 字号配 20 px 行高，红影是被 overflow: hidden 切掉的笔画。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;中文和拉丁字母基本都安分地待在一条水平走廊里，但泰文是一套四层垂直堆叠系统：最稳的是第 2 层的基线辅音，下面还有第 1 层的下元音，上面先叠第 3 层的上元音，最顶上再戴第 4 层的声调符号。&lt;/p&gt;
-&lt;p&gt;左边的 ท，加上上元音变成 ที，再叠一层声调变成 ที่；右边的 ผ，元音跑到底下变成 ผู，头顶又长出声调变成 ผู้。平时不读泰语，可能觉得不过是头上一撇、脚下一钩，裁掉一点无伤大雅。但在泰语里，少了一层符号，读音和字义可能就变了，跟把「太」底下那一点抹掉差不多。&lt;/p&gt;
-&lt;p&gt;那什么时候会被切掉呢？先别急着怪按钮。16 px 的字放进 36 px 高的按钮，上下余量多得很，泰文叠满四层也碰不到边。真正危险的是行高贴着字号走的地方：角标、Tag、列表里截断的商品标题，还有字号一大就顺手写 &lt;code&gt;line-height: 1.2&lt;/code&gt; 的活动头图。&lt;/p&gt;
-&lt;p&gt;上面的实验默认就是 16 px 字号配 20 px 行高。中文和英文放在里面好好的，所以走查时没人觉得有问题；换成泰文，顶上的声调就被削掉一截，行高再紧一点就认不出来了。在我电脑上量出来，这几个字的墨迹从头到脚大约是字号的 1.37 倍，而且在行框里偏上，行高要到 1.46 倍左右才完全不裁。你可以把滑块拖到 36 px，确认一下按钮是无辜的。&lt;/p&gt;
-&lt;p&gt;再把 &lt;code&gt;overflow: hidden&lt;/code&gt; 关掉看看，行高没动，声调却长回来了。这正是 CSS 里布局与绘制分离的体现（我之前在&lt;a href=&quot;/posts/chromium-renderer/&quot;&gt;《Chromium 渲染流水线》&lt;/a&gt;里拆过从 Layout 到 Paint 的过程）：&lt;code&gt;line-height&lt;/code&gt; 决定的只是行框占多高，字形的墨迹完全可以画到行框外面去。切掉声调的，是&lt;strong&gt;紧行高&lt;/strong&gt;和 &lt;code&gt;overflow: hidden&lt;/code&gt; 凑到了一起，少一个都不会出事。偏偏单行截断那套写法，&lt;code&gt;overflow: hidden&lt;/code&gt; 是必选项。&lt;/p&gt;
-&lt;p&gt;所以做泰语适配，行高从 1.5 倍往上试比较稳妥；角标这种实在挤不出空间的，拿一个带声调的词（比如上面的 ที่อยู่ผู้ซื้อ）放进去看一眼再定。不同泰文字体的高度差得不少，换字体之后得重新量。&lt;/p&gt;
-&lt;h3&gt;Nguyễn 头上有几笔，以及「勒索信效应」&lt;/h3&gt;
-&lt;p&gt;越南语用的也是拉丁字母，所以最容易被漏测——很多团队拿英文跑完一遍 UI 走查，觉得拉丁字母没问题，就放心上线了。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;左侧拆解越南语元音变体与六声调的双层叠加（留意大写 Ễ 如何突破 Cap Height）；右侧模拟纯英文字体缺少越南语扩展区时的「字体回退撕裂」。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;以标题里的 Nguyễn 为例。把中间的 ễ 放大，底下是 &lt;code&gt;e&lt;/code&gt;，戴了顶帽子变成 &lt;code&gt;ê&lt;/code&gt;，帽子上还要再顶一个波浪号。&lt;/p&gt;
-&lt;p&gt;这两笔的分工完全不同：在越南语字母表（Chữ Quốc ngữ）里，&lt;code&gt;e&lt;/code&gt; 和 &lt;code&gt;ê&lt;/code&gt; 本身就是两个独立的元音字母（就像 &lt;code&gt;a&lt;/code&gt;、&lt;code&gt;ă&lt;/code&gt;、&lt;code&gt;â&lt;/code&gt; 或 &lt;code&gt;o&lt;/code&gt;、&lt;code&gt;ô&lt;/code&gt;、&lt;code&gt;ơ&lt;/code&gt;），上面的波浪号才是六声调之一。你可以切到 &lt;code&gt;o&lt;/code&gt;、选 &lt;code&gt;ơ&lt;/code&gt;，再点最后一个声调，会得到 ợ——右边伸出一个小钩，底面还挂着一个点。而一旦为了做海报、按钮或大标题把它们全部大写（&lt;code&gt;MIỄN PHÍ&lt;/code&gt;），两层符号叠在大写字母头顶，高度会直接突破常规的 Cap Height 线，行距一紧就会和上一行的下伸笔画撞车。&lt;/p&gt;
-&lt;p&gt;比行高更常见的，是实验里演示的&lt;strong&gt;字体回退（Font Fallback）&lt;/strong&gt;，排版圈戏称为「勒索信效应」。&lt;/p&gt;
-&lt;p&gt;很多看起来很高级的英文展示字体，字符集只覆盖了 Basic Latin 和 Latin-1（用来应付英语、法语、德语绰绰有余），唯独漏掉了 Unicode 里的 Latin Extended Additional 区块——而越南语的双层重音字母几乎全住在那个区块里。于是浏览器渲染 &lt;code&gt;Nguyễn&lt;/code&gt; 时，只好用精致的衬线体画出 &lt;code&gt;N g u y&lt;/code&gt; 和 &lt;code&gt;n&lt;/code&gt;，到了中间的 &lt;code&gt;ễ&lt;/code&gt; 却突然掉回系统默认的无衬线体，字重、粗细、基线全对不上，整行标题看起来像从不同报纸上剪下来拼的勒索信。&lt;/p&gt;
-&lt;p&gt;如果你跟我一样喜欢折腾字体，强烈推荐翻一翻 Donny Trương 的 &lt;a href=&quot;https://vietnamesetypography.com/alphabet/&quot;&gt;Vietnamese Typography&lt;/a&gt;。以前挑英文字体，大家习惯打一行 &lt;code&gt;The quick brown fox&lt;/code&gt; 看看双层 &lt;code&gt;a&lt;/code&gt; 和 &lt;code&gt;g&lt;/code&gt; 好不好看；现在做东南亚产品，顺手敲几个 &lt;code&gt;Ấ Ễ ộ ợ đ Đ&lt;/code&gt;，能不能用在越南语上，一眼就知道了。&lt;/p&gt;
-&lt;h3&gt;空格去哪儿了：泰文断行与截断陷阱&lt;/h3&gt;
-&lt;p&gt;外卖下单成功，接下来页面会提示一句「你可以随时跟踪配送状态」。从 &lt;a href=&quot;https://help.grab.com/passenger/th-th/articles/360001018427/&quot;&gt;Grab 泰国的帮助页&lt;/a&gt;里截出这半句，长这样。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;拖动栏宽观察左侧「强制拆字」里哪些泰文词被直接劈成两行（红底标出），对比右侧按词典断行的效果。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&lt;img src=&quot;https://ursb.me/illustrations/sea-type/grab-th-help.webp&quot; alt=&quot;Grab 泰国帮助中心页面，第一段泰文正文里只有短语之间有空格&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;Grab 泰国帮助中心，2026 年 12 月截图。实验里那半句就在第一行：前后各有一个空格，中间一个都没有。&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;一个空格都没有。&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;写英文写久了，我们很容易把「两个空格之间就是一个词」当成宇宙公理。按这个逻辑去数刚才那一长串泰文，整句话只算 1 个词。实际上，&lt;a href=&quot;https://www.w3.org/TR/2024/DNOTE-thai-lreq-20240515/&quot;&gt;W3C 的泰语排版需求文档&lt;/a&gt;专门说明过：泰文里的空格用来分隔短语或句子（功能接近中文的逗号和句号），词与词之间连着写，不留空隙。&lt;/p&gt;
-&lt;p&gt;这里有两个坑很容易踩。&lt;/p&gt;
-&lt;p&gt;第一个是 &lt;code&gt;word-break: break-all&lt;/code&gt;。不少前端为了防止长 URL 撑爆卡片，会习惯性给全局样式加上它。到了泰语页面，它就像上面左边那样，不管词界，直接把 &lt;code&gt;ติดตาม&lt;/code&gt; 这种完整的词拦腰劈开。解法是把它删掉，长 URL 交给 &lt;code&gt;overflow-wrap: break-word&lt;/code&gt;。浏览器看到泰文，自己会去查词典。&lt;/p&gt;
-&lt;p&gt;我原本以为这事得靠 &lt;code&gt;lang=&quot;th&quot;&lt;/code&gt; 触发，结果在 Chrome 里把 &lt;code&gt;lang&lt;/code&gt; 分别标成 &lt;code&gt;th&lt;/code&gt;、&lt;code&gt;en&lt;/code&gt; 和 &lt;code&gt;zh-CN&lt;/code&gt;，断出来的行一模一样。&lt;code&gt;lang&lt;/code&gt; 当然还是要写，读屏和选字体都用得上，只是救不了 &lt;code&gt;break-all&lt;/code&gt;。至于 Canvas 绘制、PDF 导出这些没有浏览器帮忙断行的地方，可以用 &lt;code&gt;Intl.Segmenter(&apos;th&apos;, { granularity: &apos;word&apos; })&lt;/code&gt; 先切出词界，再自己决定在哪儿换行。&lt;/p&gt;
-&lt;p&gt;第二个是用 &lt;code&gt;str.slice(0, 20) + &apos;...&apos;&lt;/code&gt; 做列表截断。泰文的一个字往往由好几个码点组成，ที่ 看着是一个字，&lt;code&gt;.length&lt;/code&gt; 是 3。按下标硬切，可能正好把辅音和它头上的声调切开，声调就这么丢了，读音跟着就变。多行截断尽量用 CSS 的 &lt;code&gt;-webkit-line-clamp&lt;/code&gt;，别在 JS 里数下标。&lt;/p&gt;
-&lt;p&gt;顺带一提，刚才那句越南语的「免费」&lt;em&gt;miễn phí&lt;/em&gt; 中间倒是有空格——不过越南语的空格分隔的是音节而不是严格意义上的词，所以靠 &lt;code&gt;text.split(&apos; &apos;).length&lt;/code&gt; 去数词，在这里一样不准。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;数不清的字：四把长度尺子&lt;/h2&gt;
-&lt;p&gt;咖啡做好了，系统提示你留个取餐名字，产品经理给输入框加了个常规限制：最多 6 个字符。&lt;/p&gt;
-&lt;p&gt;假设我姓 Nguyễn，数一数：&lt;code&gt;N-g-u-y-ễ-n&lt;/code&gt;，刚好 6 个字。现在把上面拆出来的帽子和波浪号松开，再填一次。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;默认已是 NFD 形态：肉眼明明只有 6 个字，JS 的 .length 却算出了 8，直接触发「名字太长」。试着切换 NFC，或者点一下全家福 Emoji 看看四个指标的分裂。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;好家伙，肉眼一模一样的六个字，校验框直接报红：8 / 6。&lt;/p&gt;
-&lt;p&gt;有兴趣的同学可以打开浏览器控制台亲自验证：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;const nfc = &apos;Nguyễn&apos;
-const nfd = nfc.normalize(&apos;NFD&apos;)
-
-nfc.length                     // 6
-nfd.length                     // 8
-nfc === nfd                    // false  ← 肉眼完全相同，程序判为不相等！
-nfc === nfd.normalize(&apos;NFC&apos;)   // true
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;到底发生了什么？在 Unicode 里，带附加符号的字符往往有两种合法的表示方式：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;NFC（合成形式）&lt;/strong&gt;：&lt;code&gt;ễ&lt;/code&gt; 用一个预组合码点 &lt;code&gt;U+1EC5&lt;/code&gt; 表示，整个 &lt;code&gt;Nguyễn&lt;/code&gt; 占 6 个码点。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;NFD（分解形式）&lt;/strong&gt;：&lt;code&gt;ễ&lt;/code&gt; 被拆成基字符 &lt;code&gt;e&lt;/code&gt;（&lt;code&gt;U+0065&lt;/code&gt;）+ 帽子 &lt;code&gt;◌̂&lt;/code&gt;（&lt;code&gt;U+0302&lt;/code&gt;）+ 波浪号 &lt;code&gt;◌̃&lt;/code&gt;（&lt;code&gt;U+0303&lt;/code&gt;）三个码点，整个名字瞬间涨到 8 个码点。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;平时打字多半得到 NFC，但 NFD 混进来的路子也不少。macOS 早年的 HFS+ 会把文件名拆成分解形式再存盘，后来的 &lt;a href=&quot;https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html&quot;&gt;APFS&lt;/a&gt; 则是你给什么形式它就存什么；从文件名、PDF 里复制出来的越南语，也可能是拆开的。不统一处理，会遇到这么几件事：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;前后端校验打架&lt;/strong&gt;：同一串名字，前端按字数放行了，后端按字节或 UTF-16 长度打回来了。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;数据库判重失效&lt;/strong&gt;：&lt;code&gt;nfc === nfd&lt;/code&gt; 是 &lt;code&gt;false&lt;/code&gt;。如果数据库的排序规则是按码点比较的，&lt;code&gt;UNIQUE&lt;/code&gt; 索引会放两个「一模一样」的 Nguyễn 进去；或者在后台搜 &lt;code&gt;Nguyễn&lt;/code&gt;，死活搜不到那条存成 NFD 的订单。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;四把「长度尺子」互相打架&lt;/strong&gt;：你点一下上面实验里的全家福 Emoji &lt;code&gt;👨‍👩‍👧‍👦&lt;/code&gt;，能一眼看清这四把尺子的分裂——
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;UTF-8 字节数（25）&lt;/strong&gt;：网络传输和落盘占多大。不过别顺手把 &lt;code&gt;VARCHAR(n)&lt;/code&gt; 也当成字节，MySQL 和 PostgreSQL 里的 n 数的是字符，Oracle 默认数的才是字节。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;JS &lt;code&gt;.length&lt;/code&gt; / UTF-16 码元（11）&lt;/strong&gt;：Emoji 落在辅助平面（&lt;code&gt;&amp;gt; U+FFFF&lt;/code&gt;），每个头像占 2 个 UTF-16 码元（代理对），加上中间 3 个零宽连接符 &lt;code&gt;ZWJ&lt;/code&gt;，拼出了 11。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Unicode 码点数（7）&lt;/strong&gt;：&lt;code&gt;Array.from(str).length&lt;/code&gt; 数的是码点个数，但仍会把 4 个头像和 3 个连接符分开数。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;扩展字素簇（1）&lt;/strong&gt;：按 &lt;a href=&quot;https://unicode.org/reports/tr29/&quot;&gt;Unicode UAX #29&lt;/a&gt; 定义的「用户肉眼感知的一个字符」，用 &lt;code&gt;Intl.Segmenter(undefined, { granularity: &apos;grapheme&apos; })&lt;/code&gt; 计算，这才真正等于「1 个字」。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;所以做国际化表单，我会在入库前统一做一次 &lt;code&gt;normalize(&apos;NFC&apos;)&lt;/code&gt;，存储上限按数据库自己的数法来，给用户看的字数按字素簇算。如果产品真正想问的是「名字能不能放进刚才那个按钮」，麻烦往上翻三屏，那不是计数问题。&lt;/p&gt;
-&lt;h3&gt;去掉声调，还剩一个 Đ&lt;/h3&gt;
-&lt;p&gt;名字存对了，接下来是搜索。店员在后台敲 &lt;code&gt;dang&lt;/code&gt;，理应能搜到姓 Đặng 的客人。网上流传最广的去声调写法是这样：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;const strip = (s) =&amp;gt; s.normalize(&apos;NFD&apos;).replace(/[\u0300-\u036f]/g, &apos;&apos;)
-
-strip(&apos;Nguyễn&apos;)  // &apos;Nguyen&apos;
-strip(&apos;Đặng&apos;)    // &apos;Đang&apos;  ← 声调没了，Đ 还在
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;code&gt;ặ&lt;/code&gt; 能拆成 &lt;code&gt;a&lt;/code&gt; 加两个组合符号，删掉就好。&lt;code&gt;Đ&lt;/code&gt; 身上那一横却不是组合符号，它生来就是一个完整的字母，没得拆，得自己补一条 &lt;code&gt;Đ → D&lt;/code&gt;。Đặng 在越南是很常见的姓，漏掉这一条，会有一批客人怎么都搜不到。&lt;/p&gt;
-&lt;p&gt;反过来也容易做过头。论坛软件 Discourse 在 2018 年收到过&lt;a href=&quot;https://meta.discourse.org/t/do-not-strip-diacritics-for-search-in-vietnamese/96050&quot;&gt;一个 Bug&lt;/a&gt;：搜索结果里的越南语标题，声调全秃了。原因是为了方便匹配，索引里存了去掉符号的版本，展示时又直接拿它当原文。去声调只能给机器比较用，给人看的永远是原文。&lt;/p&gt;
-&lt;h3&gt;「请填写您的姓氏」&lt;/h3&gt;
-&lt;p&gt;刚刚一直在纠结名字有多长，其实还有一个更靠前的假设：名字得分成「姓」和「名」。&lt;/p&gt;
-&lt;p&gt;印尼最早的两位总统，一个叫 Sukarno，一个叫 Suharto，都只有一个词，不是姓也不是昵称，就是全名。印尼的证件也&lt;a href=&quot;https://culturalatlas.sbs.com.au/indonesian-culture/indonesian-culture-naming&quot;&gt;不区分姓和名&lt;/a&gt;，名字是一整串。如果注册页把「姓氏」设成必填，这些客人要么把名字填两遍，要么随手敲个点进去，然后收到一封「尊敬的 . 先生」。&lt;/p&gt;
-&lt;p&gt;2022 年印尼出了新规，新登记的名字&lt;a href=&quot;https://coconuts.co/jakarta/news/new-regulations-say-indonesians-must-have-at-least-2-names-and-they-cant-be-weird&quot;&gt;至少要有两个词&lt;/a&gt;。不过主管官员也说了，家长要是坚持只用一个词，他们也没办法。何况之前登记的那些人，名字并不会因此多长出一截。&lt;/p&gt;
-&lt;p&gt;所以给一个「全名」输入框就够了，真要在推送里打招呼，再单独问一句「怎么称呼你」。这跟开头那杯咖啡是同一个毛病：两个字段在表里看着很合理，拿到人面前一问，对方根本没有。&lt;/p&gt;
-&lt;p&gt;至于取餐，我想了下，还是直接给个取餐号吧。&lt;/p&gt;
-&lt;h3&gt;同一串码点，两种读法&lt;/h3&gt;
-&lt;p&gt;我的咖啡店暂时没打算开到缅甸，但聊东南亚的文字，这一段绕不过去。&lt;/p&gt;
-&lt;p&gt;前面 &lt;code&gt;Nguyễn&lt;/code&gt; 的两种写法虽然不相等，好歹都是合法的 Unicode，&lt;code&gt;normalize()&lt;/code&gt; 一下就能对上。缅甸曾经有两套互不兼容的编码同时在用：一套是标准 Unicode，另一套叫 Zawgyi，在 2019 年之前是&lt;a href=&quot;https://en.wikipedia.org/wiki/Zawgyi_font&quot;&gt;缅甸语网站上最流行的字体&lt;/a&gt;。它俩占着同一段码点，对其中一些码点的理解却不一样。&lt;/p&gt;
-&lt;p&gt;拿缅甸语的「咖啡」举例：&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;同一个词的两种编码，分别用两种字体显示，橙色是不一样的码点。字形由 Noto Sans Myanmar 和 Noto Sans Zawgyi 排出，已转成轮廓，不依赖你设备上的字体。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;Unicode 按读音的顺序存，先辅音、后元音，哪怕这个元音要画在辅音左边。Zawgyi 按眼睛看到的顺序存，谁在左边谁先来。最后那个小勾更要命：Zawgyi 用的 &lt;code&gt;U+1039&lt;/code&gt;，在 Unicode 里的意思是「把后面的字母叠到下面去」。于是编码和字体一旦对不上，好好一杯咖啡就散了架。&lt;/p&gt;
-&lt;p&gt;这也没法靠 &lt;code&gt;normalize()&lt;/code&gt; 解决，因为程序看到的每个码点都是合法的，光看范围分不出是哪一套。按 &lt;a href=&quot;https://engineering.fb.com/2019/09/26/android/unicode-font-converter/&quot;&gt;Facebook 工程团队的记录&lt;/a&gt;，受影响的不只是显示：搜索和比较会出错，连识别仇恨言论的分类器也会被 Zawgyi 内容绊倒，得先转成 Unicode 再判断。&lt;/p&gt;
-&lt;p&gt;内容用的是哪套编码，他们训练了一个模型去猜。用户的手机装的是哪套字体呢？这个办法我特别喜欢：在设备上悄悄排一个字符串，然后&lt;strong&gt;量它的宽度&lt;/strong&gt;。同样三个码点，一种字体会叠成一个字，另一种会排成一排，窄的是 Unicode，宽的就是 Zawgyi。&lt;/p&gt;
-&lt;p&gt;我们前面被宽度折腾了半天，没想到还有靠它救场的时候。2019 年 10 月 1 日，缅甸官方开始&lt;a href=&quot;https://globalvoices.org/2019/09/04/unified-under-one-font-system-as-myanmar-prepares-to-migrate-from-zawgyi-to-unicode/&quot;&gt;统一切换到 Unicode&lt;/a&gt;。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;翻不准的字：同源分叉、人称与语域&lt;/h2&gt;
-&lt;p&gt;就算把字形、宽度、编码全摆平了，只要文字还停留在「把一份英文表格扔进翻译平台、等进度条走到 100%」的阶段，App 到了东南亚照样会显得处处出戏。因为文字从来不只是静态词条，它背后挂着历史、人际关系和生活习惯。&lt;/p&gt;
-&lt;h3&gt;马来语和印尼语：能共用一份翻译吗？&lt;/h3&gt;
-&lt;p&gt;假设新加坡的店开得不错，准备过个关，先去马来西亚新山开一家，再坐船去印尼民丹岛开一家。去年十月在&lt;a href=&quot;/posts/weekly-33/&quot;&gt;《月刊 #33》&lt;/a&gt;里写过我去这两个地方玩，这回让咖啡店也出趟国。&lt;/p&gt;
-&lt;p&gt;很多刚出海东南亚的团队都会问同一个省钱问题：马来语和印尼语同宗同源，日常说话基本能互相听懂，能不能只维护一份翻译？&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;切换「相同」和「分叉」看看：基础词重合度很高，一到电商和互联网功能词就分家了。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;只看订单（&lt;em&gt;Pesanan&lt;/em&gt;）、取消（&lt;em&gt;Batal&lt;/em&gt;）和地址（&lt;em&gt;Alamat&lt;/em&gt;），确实像能省一笔翻译费。可等你给新店配上一个「免运费」活动，画风就全变了。&lt;/p&gt;
-&lt;p&gt;我特意去翻了 Grab 的真实页面。&lt;a href=&quot;https://www.grab.com/my/ms/2w-grabbenefits-ganjaran-peringkat-platinum-yang-baru/&quot;&gt;马来西亚的活动说明&lt;/a&gt;里写的是 &lt;em&gt;penghantaran GrabFood percuma&lt;/em&gt;，而&lt;a href=&quot;https://www.grab.com/id/food-blog/cara-memilih-rumah-makan-enak-dan-terjangkau-lewat-grabfood/&quot;&gt;印尼的页面&lt;/a&gt;里直接叫 &lt;strong&gt;gratis ongkir&lt;/strong&gt;。&lt;em&gt;ongkir&lt;/em&gt; 还是个典型的印尼式拼装缩略词，把 &lt;em&gt;ongkos kirim&lt;/em&gt;（运费）前后各截一段揉在一起——前面咱们还在发愁印尼语按钮太长放不下，结果在高频词上，当地人早就自己缩好了。&lt;/p&gt;
-&lt;p&gt;退款也一样。&lt;a href=&quot;https://help.grab.com/merchant/ms-my/4415856811417&quot;&gt;马来语帮助页&lt;/a&gt;用 &lt;em&gt;bayaran balik&lt;/em&gt;，&lt;a href=&quot;https://help.grab.com/merchant/id-id/20000166-Kendala-laporan&quot;&gt;印尼语帮助页&lt;/a&gt;用 &lt;em&gt;pengembalian dana&lt;/em&gt;（顺手脑补一下把后面这个词塞进 120 px 按钮里的惨状）。&lt;/p&gt;
-&lt;p&gt;为什么两种日常互通的语言，一进互联网世界就分了家？因为造新词的路子不一样：马来西亚在殖民史和官方语言规范上更贴近英语直译或借音（比如 &lt;em&gt;troli&lt;/em&gt; 借自 trolley，&lt;em&gt;muat turun&lt;/em&gt; 字面就是「装+下」对应 download）；而印尼一方面受荷兰语影响（&lt;em&gt;gratis&lt;/em&gt; 免费），另一方面会从爪哇语里找词（&lt;em&gt;unduh&lt;/em&gt; 原意是「从树上采摘果实」，用来指下载；&lt;em&gt;unggah&lt;/em&gt; 指上传），再加上印尼人是真的很爱用缩略词。&lt;/p&gt;
-&lt;p&gt;拿马来语去服务印尼用户，就像让大陆用户用满屏「资讯、软体、列印、萤幕」的界面——不是看不懂，而是每一屏都在提醒对方：这是一家没用心做本地化的外来 App。&lt;/p&gt;
-&lt;h3&gt;谁是「我们」：没有上下文的 Key 一定会翻错&lt;/h3&gt;
-&lt;p&gt;「我们会把钱退给你。」&lt;/p&gt;
-&lt;p&gt;这句话里，你觉得翻译成印尼语或马来语时，最容易翻车的是哪个词？&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;虚线圈里是「我们」包含的人。同样两句话，换一个词，意思就反过来了。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;是「&lt;strong&gt;我们&lt;/strong&gt;」。&lt;/p&gt;
-&lt;p&gt;在印尼语（参考 &lt;a href=&quot;https://tesaurus.kemendikdasmen.go.id/tematis/lema/kita&quot;&gt;Kemendikdasmen 词典&lt;/a&gt;）和马来语（参考 &lt;a href=&quot;https://prpm.dbp.gov.my/Cari1?d=175768&amp;amp;keyword=kami+dan+kita&quot;&gt;PRPM 词典&lt;/a&gt;）里，第一人称复数天然分两套，语言学上叫 Clusivity（包容性与排他性）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Kami（排他性）&lt;/strong&gt;：包括说话方，不包括正在听这句话的人。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Kita（包容性）&lt;/strong&gt;：把对方也算进来，接近中文里的「咱们」。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;用错了会怎样？客服跟你保证，「咱们把钱退给你」。怎么，退个款还得我自己凑一份钱？反过来，如果平台发起环保倡议「我们一起减少塑料垃圾吧」，错用成了 &lt;em&gt;Kami&lt;/em&gt;，就成了「我们平台自己去减塑」，没带你玩。&lt;/p&gt;
-&lt;p&gt;这个语言特性直接击中了前端国际化的一个经典反模式——过度 DRY（复用碎片 Key）。勤劳的程序员经常顺手把文案拆碎，抽一个 &lt;code&gt;common.we&lt;/code&gt; 供全站复用，或者写 &lt;code&gt;t(&apos;common.we&apos;) + t(&apos;refund.action&apos;)&lt;/code&gt; 拼句子。结果今天环保活动的同学提单说 &lt;code&gt;common.we&lt;/code&gt; 翻错了，你改完上线，明天客服退款的同学就拎着工单来找你了。&lt;/p&gt;
-&lt;p&gt;做跨语种本地化，翻译的最小单位绝不应该是孤立的单词，而必须是完整的语义句子；如果真要给翻译同学留点最有用的资产，我会在每条 Key 旁边附一张界面截图，再补一句备注：这句话是谁对谁说的。&lt;/p&gt;
-&lt;h3&gt;翻译到一半：Taglish 与界面锚点词&lt;/h3&gt;
-&lt;p&gt;菲律宾的国民电子钱包 GCash 有篇&lt;a href=&quot;https://help.gcash.com/hc/fil/articles/360017566614-Paano-mag-send-money-sa-ibang-GCash-account&quot;&gt;给其他账户转账的帮助文档&lt;/a&gt;，标题写着 &lt;em&gt;Paano mag-send money sa ibang GCash account&lt;/em&gt;。往下翻，第四步是下面这句话。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;第一行是帮助页原文，菲律宾语前缀直接焊在英语动词上。下面两行是对照译写，不是线上文案。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&lt;img src=&quot;https://ursb.me/illustrations/sea-type/gcash-help.webp&quot; alt=&quot;GCash 菲律宾语帮助页的转账步骤，正文夹着 Send、Express Send、Next 等英文按钮名&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;GCash 菲律宾语帮助页，2026 年 12 月截图。五个步骤里，按钮名全部保留英文并加粗。&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;如果拿这份文案去跑一套死板的自动化翻译验收脚本（比如「扫描目标语种里有没有残留英文字母」），大概会报出一屏红灯：漏翻了四个词！&lt;/p&gt;
-&lt;p&gt;可仔细拆开构词：&lt;code&gt;review&lt;/code&gt; 和 &lt;code&gt;tick&lt;/code&gt; 前面各焊着一个菲律宾语的被动焦点前缀 &lt;strong&gt;&lt;code&gt;i-&lt;/code&gt;&lt;/strong&gt;，标题里的 &lt;code&gt;send&lt;/code&gt; 前面焊着主动前缀 &lt;strong&gt;&lt;code&gt;mag-&lt;/code&gt;&lt;/strong&gt;。英语词根已经直接嵌入菲律宾语的语法引擎里参与构词了。这种他加禄语和英语自然交织的表达，当地叫 &lt;strong&gt;Taglish&lt;/strong&gt;——它不是「偷懒没翻完」，而正是菲律宾城市互联网用户最真实、最不费力的母语体验。如果硬要按词典翻成纯书面他加禄语（&lt;em&gt;Suriin ang mga detalye...&lt;/em&gt;），反而显得像古文一样拗口。&lt;/p&gt;
-&lt;p&gt;还有一层更实在的交互考量：界面锚点词的一致性。用户看帮助手册是为了跟着操作，如果 App 页面上的蓝色按钮就写着 &lt;code&gt;Send&lt;/code&gt;，帮助文档里偏偏体贴地把它翻译成了本地词，读者切回 App 对着屏幕找半天：哪个按钮是刚刚说的那个？&lt;/p&gt;
-&lt;p&gt;写到这里突然意识到，我刚才那句「App 上就写着 Send」，其实也没好到哪里去……&lt;/p&gt;
-&lt;h3&gt;Can.：一个人同时活在几种语言里&lt;/h3&gt;
-&lt;p&gt;最后再回到新加坡。同样一杯咖啡，系统推给你取餐通知、拜托朋友顺手带一杯、或者站在收银台前问能不能刷卡，同一块手机屏幕上出现的文字气质可能完全不同。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;切换三种真实界面载体：试着关掉收银台里的「Can.」口语开关，再切到「取餐推送」和「朋友聊天」感受语域变化。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&lt;strong&gt;Can&lt;/strong&gt; 是我搬来新加坡后最喜欢的词之一。朋友在群里问 &lt;code&gt;Can help me dabao kopi?&lt;/code&gt;（能不能顺路帮我打包杯咖啡），回一个干脆的 &lt;code&gt;Can.&lt;/code&gt;，事情就成了。&lt;/p&gt;
-&lt;p&gt;但把同一个 &lt;code&gt;Can.&lt;/code&gt; 原封不动搬到收银台支付页，就会立刻暴露语域（Register）错位：朋友聊天是高语境的信任关系，一个字就能表达「没问题」；支付页是契约型界面，用户问能不能刷卡，背后藏着一串具体顾虑——支持 Visa 还是 Mastercard？境外卡收手续费吗？能不能用 PayNow？这时候回一句 &lt;code&gt;Can.&lt;/code&gt;，只会让人不敢点下去。&lt;/p&gt;
-&lt;p&gt;另一个细节在「取餐推送」里：&lt;strong&gt;Lau Pa Sat（老巴刹）&lt;/strong&gt;。你在新加坡的地图 App 里搜「老巴刹」能秒出定位；翻一下&lt;a href=&quot;https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/lau-pa-sat&quot;&gt;新加坡华语资料库&lt;/a&gt;，它的确源自闽南语对「旧菜市场」的称呼，今天则是著名的金融区小贩中心。如果地图 POI、点单推送、骑手聊天三套系统各自独立翻译，其中一端蹦出个机器直译的「旧市场」，我拿着手机站在原地，可能真不知道该去哪儿拿这杯咖啡。&lt;/p&gt;
-&lt;p&gt;这一点是做出海产品时非常容易忽略的底层假设：很多程序员默认「一个用户 = 一种系统语言」。但在新加坡、马来西亚这样的多语社会里，一个人完全可能用英文界面的手机，打开一份华语菜单，看着马来语源头的地名，再在聊天框里用拼音词 &lt;code&gt;dabao&lt;/code&gt; 拜托朋友捎咖啡。人家从头到尾，一次都没点进过设置页切换语言。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;结账：当所有问题撞在同一块 320 px 屏幕上&lt;/h2&gt;
-&lt;p&gt;走了这么一大圈，前面埋下的所有线头，最终都要汇集到最后一步：结账。&lt;/p&gt;
-&lt;h3&gt;多少钱，哪一年：数字膨胀与佛历&lt;/h3&gt;
-&lt;p&gt;把价格和下单日期放进六座城市里，先看看同一个数字和同一个日期，会裂变成什么模样。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;橙色标出千分位，蓝色标出小数点，绿色标出泰国佛历。点一下「1000」或关闭「印尼盾两位小数」，对比吉隆坡与雅加达的视觉错觉。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;平时写业务代码，给金额加千分位，随手搜个正则三两行就能搞定。可一进东南亚，这套正则就不够用了：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;符号角色彻底反转&lt;/strong&gt;：在新加坡和吉隆坡，逗号是千分位、点是小数点（&lt;code&gt;RM 1,234.56&lt;/code&gt;）；到了雅加达，点成了千分位、逗号倒成了小数点（&lt;code&gt;Rp 1.234,56&lt;/code&gt;）。而且在印尼和越南的日常标价里，由于单币值极小，小数位往往直接省略——你点一下上面的 &lt;code&gt;1000&lt;/code&gt; 并关掉印尼盾小数位，会看到 &lt;code&gt;Rp 1.000&lt;/code&gt;。对习惯英文格式的人来说，第一眼极容易把一千盾看成「一块钱」。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;回收前文的伏笔——位数膨胀&lt;/strong&gt;：新加坡一杯咖啡卖 &lt;code&gt;$2.50&lt;/code&gt;，只占 5 个字符；同样一杯咖啡到了雅加达标价 &lt;code&gt;Rp 18.000&lt;/code&gt;，到了胡志明市标价 &lt;code&gt;35.000 ₫&lt;/code&gt;，价格栏的字符宽度瞬间几乎翻倍。前面我们说「按钮文案会长，金额也会长」，当九个字符的价格遇上二十多个字符的 &lt;code&gt;Konfirmasi pembayaran&lt;/code&gt;，狭路相逢在 320 px 的窄屏底部栏里，就挤不下了。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;差了 543 年，咖啡还是热的&lt;/strong&gt;：2026 年 12 月 27 日这杯咖啡，到了曼谷的账单上会写成 佛历 2569 年（&lt;code&gt;27 ธันวาคม 2569&lt;/code&gt;）。浏览器的 &lt;code&gt;Intl.DateTimeFormat(&apos;th-TH&apos;)&lt;/code&gt; 会自动按泰国本地习惯切换佛历，但如果后端接口或生日选择器没分清「展示历法」与「传输标准」，把用户选的 &lt;code&gt;2569&lt;/code&gt; 直接存进公历数据库，报表里就会多出一位来自五百年后的顾客。要是前端已经加过 543，后端又好心加了一遍，那就是 3112 年。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;上面的实验完全基于浏览器原生的 &lt;code&gt;Intl.NumberFormat&lt;/code&gt; 与 &lt;code&gt;Intl.DateTimeFormat&lt;/code&gt;（配合 &lt;code&gt;formatToParts()&lt;/code&gt; 做高亮拆解），零第三方库，靠的正是各地区维护好的 CLDR 区域数据。记住一条边界原则就行：界面展示交给 &lt;code&gt;Intl&lt;/code&gt; 尊重本地习惯，接口传输与数据库落盘一律锁定纯数值与 ISO 8601 公历。&lt;/p&gt;
-&lt;h3&gt;把开头那杯咖啡结掉&lt;/h3&gt;
-&lt;p&gt;终于到了最后一步。把文章开头你在点单台选好的那杯咖啡拿回来——假设咱们第一版 App 只把界面词条扔进翻译平台翻了一遍，布局、行高、数字格式和菜单模型全都没动。&lt;/p&gt;
-&lt;p&gt;下面的模拟手机默认停在最严苛的 雅加达 · 320 px 窄屏，配着一张实时的国际化验收单。你可以切去曼谷看看泰文按钮是怎么被削顶的，也可以一项一项点亮修复，亲眼看着这杯订单从满屏红灯变成可用。&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;先看默认的雅加达 320 px（长金额撞上长按钮），再切到曼谷观察 16 px 紧行高对泰文按钮的裁切。逐项点击验收清单，把你的订单修好。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;修完之后，把这一路踩过的坑标回同一张订单上，大概是这样：&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;假想的曼谷分店订单，数字对应文中的章节，点链接可以跳回去。 &lt;a href=&quot;https://ursb.me/posts/sea-type/&quot;&gt;到网页上查看这张图&lt;/a&gt;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;不知道你开头那会儿有没有改过咖啡配方。如果一直没动，默认是一杯热腾腾的 Kopi；如果你按提示点了一杯冰的淡奶无糖咖啡，现在屏幕里躺着的就是你的 &lt;strong&gt;Kopi C Kosong Peng&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;写到最后，我故意把验收单上的第四项「保留点单原名」关掉再看了一眼：前面折腾了半天，字没切，行也换对了，千分位、币种和佛历全都严丝合缝。可订单卡片上只剩下光秃秃的两个字——咖啡，× 1。&lt;/p&gt;
-&lt;p&gt;那我开头选了半天的淡奶、不加糖、加冰呢？&lt;/p&gt;
-&lt;p&gt;以前做国际化，看着翻译平台上那个绿色的 &lt;code&gt;100%&lt;/code&gt; 进度条，多少有点大功告成的错觉。真正住到这片多语交织的地方之后才慢慢明白：&lt;strong&gt;文字从来不是最后贴在界面外层的油漆，它和布局几何、字符编码、乃至最底层的业务数据模型紧紧咬合在一起。&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;下次再做东南亚产品的国际化验收，其实也不用搞多复杂的评分表——把手机递给吧台里做咖啡的人，看看他能不能照着屏幕，把你刚刚点的那杯准确无误地做出来。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://ursb.me/illustrations/sea-type/ending.webp&quot; alt=&quot;插画：顾客把手机递过吧台，咖啡师探身看着屏幕，手边正在做一杯冰咖啡&quot; /&gt;&lt;/p&gt;
-&lt;img src=&quot;https://ursb.me/api/rss-track?post=sea-type&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>月刊（第36期）：伊始</title><link>https://ursb.me/posts/weekly-36/</link><guid isPermaLink="true">https://ursb.me/posts/weekly-36/</guid><description>从六月到八月：不断增加的 AI 开销、自己的小世界，首尔与釜山的旅行，以及在徒步、游戏和日常里慢慢找回节奏。</description><pubDate>Sun, 06 Sep 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;本篇是对二〇二六年六月至八月的记录与思考。&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/feed.xsl" type="text/xsl"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Airing 的博客</title><description>Airing - INFJ | Blogger | Full-stack engineer | SG</description><link>https://ursb.me/</link><language>zh-cn</language><item><title>月刊（第36期）：伊始</title><link>https://ursb.me/posts/weekly-36/</link><guid isPermaLink="true">https://ursb.me/posts/weekly-36/</guid><description>从六月到八月：不断增加的 AI 开销、自己的小世界，首尔与釜山的旅行，以及在徒步、游戏和日常里慢慢找回节奏。</description><pubDate>Sun, 06 Sep 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;本篇是对二〇二六年六月至八月的记录与思考。&lt;/p&gt;
 &lt;p&gt;上一次写月刊还是五月，一晃三个月过去了。中间也有好几次打开笔记本，写下几个关键词，然后想着等周末再补，等有空再补……最后就攒成了这一篇。期间还跨过了 31 岁的生日，所以标题就叫《伊始》了，没啥特别的含义，仅仅记录这几个月的生活碎片，就做流水账读就好。&lt;/p&gt;
 &lt;p&gt;这段时间发生的事情其实挺多的：去了趟韩国，继续疯狂 Vibe Coding，折腾阅读流和小世界，买了几个新玩具，也重新开始打游戏。回头翻日记，有些周末已经完全不记得自己做过什么了，还好当时留下了几句话。&lt;/p&gt;
 &lt;h2&gt;AI 开销又增加了&lt;/h2&gt;
@@ -6495,4 +6289,1069 @@ Markdown           0 secs         ░░░░░░░░░░░░░░░�
 &lt;li&gt;&lt;a href=&quot;https://www.bilibili.com/video/BV1dt411W7Zf?spm_id_from=333.999.0.0&quot;&gt;【游戏众生相】游戏界的唯一神！任天堂的过去、现在与未来！&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://www.sohu.com/a/236726930_100161178&quot;&gt;任天堂表示：很高兴我们的竞争对手不关注低龄和家庭游戏市场&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;img src=&quot;https://ursb.me/api/rss-track?post=weekly-1&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>weekly</category></item><item><title>引擎剖析：JS 中的字符串转数值</title><link>https://ursb.me/posts/js-string-to-number/</link><guid isPermaLink="true">https://ursb.me/posts/js-string-to-number/</guid><description>梳理 JavaScript 中字符串转数值的九种写法及其运行结果与性能差异，并从 V8、JavaScriptCore、QuickJS 等主流引擎源码层面，剖析 parseInt、parseFloat 等方法背后的底层实现原理。</description><pubDate>Tue, 03 May 2022 00:00:00 GMT</pubDate><content:encoded>梳理 JavaScript 中字符串转数值的九种写法及其运行结果与性能差异，并从 V8、JavaScriptCore、QuickJS 等主流引擎源码层面，剖析 parseInt、parseFloat 等方法背后的底层实现原理。&lt;img src=&quot;https://ursb.me/api/rss-track?post=js-string-to-number&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2021，自渡向前</title><link>https://ursb.me/posts/summary-2021/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2021/</guid><description>2021年终总结：完成Flutter Kant开发并集成进QQ音乐，快速晋升T9答辩第一却陷入目标迷茫，反思多线程处理与焦虑情绪，记录多次技术分享与生活点滴。</description><pubDate>Sun, 30 Jan 2022 00:00:00 GMT</pubDate><content:encoded>2021年终总结：完成Flutter Kant开发并集成进QQ音乐，快速晋升T9答辩第一却陷入目标迷茫，反思多线程处理与焦虑情绪，记录多次技术分享与生活点滴。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2021&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>谈谈存在的价值与人生体验</title><link>https://ursb.me/posts/life/</link><guid isPermaLink="true">https://ursb.me/posts/life/</guid><description>从存在主义视角探讨人生意义与价值幻灭的命题，主张人生本无意义、需靠自我锚定赋予意义，并给出体验人生的六条实践建议，包括甘于平凡、拉长视野、多元包容与寻求联结。</description><pubDate>Sun, 11 Jul 2021 00:00:00 GMT</pubDate><content:encoded>从存在主义视角探讨人生意义与价值幻灭的命题，主张人生本无意义、需靠自我锚定赋予意义，并给出体验人生的六条实践建议，包括甘于平凡、拉长视野、多元包容与寻求联结。&lt;img src=&quot;https://ursb.me/api/rss-track?post=life&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 产物分析与减包方案</title><link>https://ursb.me/posts/flutter-reduce/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-reduce/</guid><description>围绕产物构成分析与减包方案两个主题，分别讲解 iOS 与 Android 两端 Flutter 应用瘦身的原理、哪些内容可以精简，以及被精简部分的还原方法。</description><pubDate>Sat, 01 May 2021 00:00:00 GMT</pubDate><content:encoded>围绕产物构成分析与减包方案两个主题，分别讲解 iOS 与 Android 两端 Flutter 应用瘦身的原理、哪些内容可以精简，以及被精简部分的还原方法。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-reduce&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Roam Research 最佳实践——知识管理与任务管理</title><link>https://ursb.me/posts/roam-research/</link><guid isPermaLink="true">https://ursb.me/posts/roam-research/</guid><description>分享作者使用 Roam Research 一年后摸索出的知识管理与任务管理方法，介绍 Page 与 Block 的双向链接机制、标签体系与阅读笔记技巧，以及每日任务复盘与长期计划管理实践。</description><pubDate>Sat, 03 Apr 2021 00:00:00 GMT</pubDate><content:encoded>分享作者使用 Roam Research 一年后摸索出的知识管理与任务管理方法，介绍 Page 与 Block 的双向链接机制、标签体系与阅读笔记技巧，以及每日任务复盘与长期计划管理实践。&lt;img src=&quot;https://ursb.me/api/rss-track?post=roam-research&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>如何有效沟通——从《齐物论》立场问题切入</title><link>https://ursb.me/posts/homogeneous/</link><guid isPermaLink="true">https://ursb.me/posts/homogeneous/</guid><description>从《齐物论》中的立场问题切入，借助推理阶梯模型分析沟通中态度与判断的形成机制，探讨达成有效沟通与共识的方法。</description><pubDate>Tue, 09 Mar 2021 00:00:00 GMT</pubDate><content:encoded>从《齐物论》中的立场问题切入，借助推理阶梯模型分析沟通中态度与判断的形成机制，探讨达成有效沟通与共识的方法。&lt;img src=&quot;https://ursb.me/api/rss-track?post=homogeneous&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 异常处理方案——灰度与降级</title><link>https://ursb.me/posts/flutter-downgrade/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-downgrade/</guid><description>梳理 Dart 异常、Framework 异常与 Engine 异常等 Flutter 异常的分类与捕获方式，介绍针对不同异常场景设计的灰度发布与降级容灾方案，用以提升线上应用的稳定性。</description><pubDate>Thu, 18 Feb 2021 00:00:00 GMT</pubDate><content:encoded>梳理 Dart 异常、Framework 异常与 Engine 异常等 Flutter 异常的分类与捕获方式，介绍针对不同异常场景设计的灰度发布与降级容灾方案，用以提升线上应用的稳定性。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-downgrade&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2020，追逐星火</title><link>https://ursb.me/posts/summary-2020/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2020/</guid><description>2020年终总结：疫情中工作从绿钻转岗直播并全年投入Flutter，总结沟通、思考、复盘等工作方法论，写下两万字长文剖析《光·遇》，学做饭并陪伴爱猫渡过意外。</description><pubDate>Sat, 06 Feb 2021 00:00:00 GMT</pubDate><content:encoded>2020年终总结：疫情中工作从绿钻转岗直播并全年投入Flutter，总结沟通、思考、复盘等工作方法论，写下两万字长文剖析《光·遇》，学做饭并陪伴爱猫渡过意外。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2020&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>《光·遇》之“禅”</title><link>https://ursb.me/posts/sky/</link><guid isPermaLink="true">https://ursb.me/posts/sky/</guid><description>从美学、心理学、解释学与存在主义四个视角，分析游戏《光·遇》的美术意象、核心玩法与禅意社交设计，探讨这类第九艺术游戏带来的情感体验与精神慰藉。</description><pubDate>Thu, 08 Oct 2020 00:00:00 GMT</pubDate><content:encoded>从美学、心理学、解释学与存在主义四个视角，分析游戏《光·遇》的美术意象、核心玩法与禅意社交设计，探讨这类第九艺术游戏带来的情感体验与精神慰藉。&lt;img src=&quot;https://ursb.me/api/rss-track?post=sky&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 核心原理与混合开发模式</title><link>https://ursb.me/posts/flutter-kant/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-kant/</guid><description>从 Flutter 的绘制原理与整体架构出发，对比三种主流跨端方案的实现思路，并系统梳理四种 Flutter 混合开发模式的原理与工程化探索经验。</description><pubDate>Tue, 30 Jun 2020 00:00:00 GMT</pubDate><content:encoded>从 Flutter 的绘制原理与整体架构出发，对比三种主流跨端方案的实现思路，并系统梳理四种 Flutter 混合开发模式的原理与工程化探索经验。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-kant&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Flutter 混合开发框架模式探索</title><link>https://ursb.me/posts/flutter-hybrid/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-hybrid/</guid><description>分析 Flutter 混合开发框架应具备的路由栈管理、生命周期通知等核心能力，并结合 Flutter Boost、Thrio、QFlutter 等方案探讨其架构设计。</description><pubDate>Sat, 18 Apr 2020 00:00:00 GMT</pubDate><content:encoded>分析 Flutter 混合开发框架应具备的路由栈管理、生命周期通知等核心能力，并结合 Flutter Boost、Thrio、QFlutter 等方案探讨其架构设计。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-hybrid&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Flutter Boost 混合开发实践与源码解析</title><link>https://ursb.me/posts/flutter-boost-android/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-boost-android/</guid><description>介绍闲鱼团队开源的 Flutter Boost 混合开发框架，解析其基于共享引擎实现的容器通信机制、页面生命周期管理与路由栈方案的源码原理。</description><pubDate>Sat, 07 Mar 2020 00:00:00 GMT</pubDate><content:encoded>介绍闲鱼团队开源的 Flutter Boost 混合开发框架，解析其基于共享引擎实现的容器通信机制、页面生命周期管理与路由栈方案的源码原理。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-boost-android&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2019，走走停停</title><link>https://ursb.me/posts/summary-2019/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2019/</guid><description>2019年终总结：硕士论文完成并入职QQ音乐做产品开发与技术分享，「双生日记3.0」开发跳票，赴美参加WWDC，记录全年的游戏、影视、阅读与养猫日常。</description><pubDate>Thu, 09 Jan 2020 00:00:00 GMT</pubDate><content:encoded>2019年终总结：硕士论文完成并入职QQ音乐做产品开发与技术分享，「双生日记3.0」开发跳票，赴美参加WWDC，记录全年的游戏、影视、阅读与养猫日常。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2019&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>React Hooks 源码解析（4）：useEffect</title><link>https://ursb.me/posts/react-hooks-4/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-4/</guid><description>React Hooks 源码解析系列第四篇，剖析 useEffect 为何能取代生命周期方法处理副作用，讲解其用法与依赖数组机制，并结合 mountEffect、updateEffect 源码说明具体实现细节。</description><pubDate>Tue, 03 Dec 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第四篇，剖析 useEffect 为何能取代生命周期方法处理副作用，讲解其用法与依赖数组机制，并结合 mountEffect、updateEffect 源码说明具体实现细节。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-4&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（3）：useState</title><link>https://ursb.me/posts/react-hooks-3/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-3/</guid><description>React Hooks 源码解析系列第三篇，聚焦 useState 的用法、设计动机与调用规则，从零动手实现一个简化版 useState，再深入 React 源码逐行解读其真实运行原理与内部机制。</description><pubDate>Sat, 09 Nov 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第三篇，聚焦 useState 的用法、设计动机与调用规则，从零动手实现一个简化版 useState，再深入 React 源码逐行解读其真实运行原理与内部机制。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-3&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（2）: 组件逻辑复用与扩展</title><link>https://ursb.me/posts/react-hooks-2/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-2/</guid><description>React Hooks 源码解析系列第二篇，梳理 Mixins、类继承、高阶组件、Render Props 五种组件逻辑复用方案的优缺点，并用代码示例说明高阶组件的两种实现方式。</description><pubDate>Wed, 11 Sep 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第二篇，梳理 Mixins、类继承、高阶组件、Render Props 五种组件逻辑复用方案的优缺点，并用代码示例说明高阶组件的两种实现方式。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-2&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（1）：类组件、函数组件、纯组件</title><link>https://ursb.me/posts/react-hooks-1/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-1/</guid><description>React Hooks 源码解析系列第一篇，对比类组件、函数组件与纯组件在使用方式与性能表现上的差异，从 React 源码解读 Component、PureComponent 及其更新判定机制的实现原理。</description><pubDate>Tue, 03 Sep 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第一篇，对比类组件、函数组件与纯组件在使用方式与性能表现上的差异，从 React 源码解读 Component、PureComponent 及其更新判定机制的实现原理。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-1&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>WWDC19 游记</title><link>https://ursb.me/posts/wwdc-19/</link><guid isPermaLink="true">https://ursb.me/posts/wwdc-19/</guid><description>记录作为 Scholar 亲赴美国参加 WWDC19 的旅行见闻，涵盖航班波折、圣何塞与硅谷见闻、结识编程启蒙老师与网红博主的经历，以及对成长、梦想与人生意义的感悟。</description><pubDate>Thu, 13 Jun 2019 00:00:00 GMT</pubDate><content:encoded>记录作为 Scholar 亲赴美国参加 WWDC19 的旅行见闻，涵盖航班波折、圣何塞与硅谷见闻、结识编程启蒙老师与网红博主的经历，以及对成长、梦想与人生意义的感悟。&lt;img src=&quot;https://ursb.me/api/rss-track?post=wwdc-19&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>双生日记开发经验分享</title><link>https://ursb.me/posts/2life-develop-experience/</link><guid isPermaLink="true">https://ursb.me/posts/2life-develop-experience/</guid><description>分享双生日记小程序从立项、设计、开发到维护的完整研发流程与团队协作方法，涵盖脑暴文档整理、设计工具选型、开发环境配置及问题跟踪等具体实践经验。</description><pubDate>Sat, 11 May 2019 00:00:00 GMT</pubDate><content:encoded>分享双生日记小程序从立项、设计、开发到维护的完整研发流程与团队协作方法，涵盖脑暴文档整理、设计工具选型、开发环境配置及问题跟踪等具体实践经验。&lt;img src=&quot;https://ursb.me/api/rss-track?post=2life-develop-experience&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | HPP 的攻击举例与防范</title><link>https://ursb.me/posts/hpp/</link><guid isPermaLink="true">https://ursb.me/posts/hpp/</guid><description>介绍 HTTP 参数污染（HPP）攻击的原理与常见的注入型漏洞利用手法，结合 HackerOne 社交分享按钮的真实漏洞案例，讲解相应的检测与防范措施。</description><pubDate>Wed, 10 Apr 2019 00:00:00 GMT</pubDate><content:encoded>介绍 HTTP 参数污染（HPP）攻击的原理与常见的注入型漏洞利用手法，结合 HackerOne 社交分享按钮的真实漏洞案例，讲解相应的检测与防范措施。&lt;img src=&quot;https://ursb.me/api/rss-track?post=hpp&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | XST 的攻击原理与防御</title><link>https://ursb.me/posts/xst/</link><guid isPermaLink="true">https://ursb.me/posts/xst/</guid><description>解析 XST 跨站追踪攻击的原理：通过 TRACE / TRACK 请求获取网站中 httpOnly Cookie 等敏感请求头信息，并介绍禁用 Trace 方法与浏览器层面拦截等前端防御手段。</description><pubDate>Tue, 09 Apr 2019 00:00:00 GMT</pubDate><content:encoded>解析 XST 跨站追踪攻击的原理：通过 TRACE / TRACK 请求获取网站中 httpOnly Cookie 等敏感请求头信息，并介绍禁用 Trace 方法与浏览器层面拦截等前端防御手段。&lt;img src=&quot;https://ursb.me/api/rss-track?post=xst&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | CSRF 的攻击手段与防范</title><link>https://ursb.me/posts/csrf/</link><guid isPermaLink="true">https://ursb.me/posts/csrf/</guid><description>系统讲解 CSRF 跨站请求伪造的攻击原理与 GET、POST、链接三种攻击类型，并对比同源检测、SameSite Cookie 与 Token 校验等前后端防御方案的适用场景与局限。</description><pubDate>Mon, 08 Apr 2019 00:00:00 GMT</pubDate><content:encoded>系统讲解 CSRF 跨站请求伪造的攻击原理与 GET、POST、链接三种攻击类型，并对比同源检测、SameSite Cookie 与 Token 校验等前后端防御方案的适用场景与局限。&lt;img src=&quot;https://ursb.me/api/rss-track?post=csrf&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | XSS 的攻击手段与防范</title><link>https://ursb.me/posts/xss/</link><guid isPermaLink="true">https://ursb.me/posts/xss/</guid><description>系统讲解反射型、存储型、DOM 型与 JSONP 型四类 XSS 跨站脚本攻击手段的原理与代码示例，并总结输入输出转义、CSP 安全头、HttpOnly Cookie 等前端安全防御方案。</description><pubDate>Sun, 07 Apr 2019 00:00:00 GMT</pubDate><content:encoded>系统讲解反射型、存储型、DOM 型与 JSONP 型四类 XSS 跨站脚本攻击手段的原理与代码示例，并总结输入输出转义、CSP 安全头、HttpOnly Cookie 等前端安全防御方案。&lt;img src=&quot;https://ursb.me/api/rss-track?post=xss&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>人工意识何以可能？</title><link>https://ursb.me/posts/ai-consciousness/</link><guid isPermaLink="true">https://ursb.me/posts/ai-consciousness/</guid><description>从《底特律：成为人类》等科幻作品切入，梳理身心二元论、行为主义、物理主义与功能主义等心灵哲学理论，结合中文屋实验探讨人工意识在理论上能否成立。</description><pubDate>Sat, 09 Mar 2019 00:00:00 GMT</pubDate><content:encoded>从《底特律：成为人类》等科幻作品切入，梳理身心二元论、行为主义、物理主义与功能主义等心灵哲学理论，结合中文屋实验探讨人工意识在理论上能否成立。&lt;img src=&quot;https://ursb.me/api/rss-track?post=ai-consciousness&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>文献阅读与论文写作的方法之己见</title><link>https://ursb.me/posts/how-write-essay/</link><guid isPermaLink="true">https://ursb.me/posts/how-write-essay/</guid><description>分享个人在文献阅读与论文写作方面的心得，将过程拆解为收集、阅读、学习、构建与写作五个阶段，供读者参考借鉴。</description><pubDate>Thu, 07 Feb 2019 00:00:00 GMT</pubDate><content:encoded>分享个人在文献阅读与论文写作方面的心得，将过程拆解为收集、阅读、学习、构建与写作五个阶段，供读者参考借鉴。&lt;img src=&quot;https://ursb.me/api/rss-track?post=how-write-essay&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>2018，沉淀初心</title><link>https://ursb.me/posts/summary-2018/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2018/</guid><description>2018年终总结：暑期实习拿下QQ音乐录用函并留任，专注哲学硕士论文写作，独立开发心理产品「双生日记」获全国奖项，同时经历分手与对未来的思考。</description><pubDate>Sun, 03 Feb 2019 00:00:00 GMT</pubDate><content:encoded>2018年终总结：暑期实习拿下QQ音乐录用函并留任，专注哲学硕士论文写作，独立开发心理产品「双生日记」获全国奖项，同时经历分手与对未来的思考。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2018&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>「没有你，也很好。」</title><link>https://ursb.me/posts/wreak-it/</link><guid isPermaLink="true">https://ursb.me/posts/wreak-it/</guid><description>借观影《无敌破坏王 2》抒写对友情与成长的感悟，讲述拉尔夫与云妮从相互依赖到学会放手的故事，感叹真正的友谊无需时刻相伴，也能给予彼此持久的力量。</description><pubDate>Wed, 12 Dec 2018 00:00:00 GMT</pubDate><content:encoded>借观影《无敌破坏王 2》抒写对友情与成长的感悟，讲述拉尔夫与云妮从相互依赖到学会放手的故事，感叹真正的友谊无需时刻相伴，也能给予彼此持久的力量。&lt;img src=&quot;https://ursb.me/api/rss-track?post=wreak-it&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Web 模拟终端博客系统</title><link>https://ursb.me/posts/web-terminal/</link><guid isPermaLink="true">https://ursb.me/posts/web-terminal/</guid><description>介绍一个模拟Mac终端界面的Web博客系统，讲解如何用HTML、CSS与JavaScript实现命令输入与渲染逻辑，以及help、clear、ls等命令背后的前端交互与后端接口设计思路。</description><pubDate>Thu, 30 Aug 2018 00:00:00 GMT</pubDate><content:encoded>介绍一个模拟Mac终端界面的Web博客系统，讲解如何用HTML、CSS与JavaScript实现命令输入与渲染逻辑，以及help、clear、ls等命令背后的前端交互与后端接口设计思路。&lt;img src=&quot;https://ursb.me/api/rss-track?post=web-terminal&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>在线学习资源智慧推送系统研究</title><link>https://ursb.me/posts/learning-system/</link><guid isPermaLink="true">https://ursb.me/posts/learning-system/</guid><description>该论文研究如何构建网络学习空间下的智慧学习资源推送系统，涵盖数据存储、学习者建模、知识建模与推送算法设计，并整合 Dijkstra、UserCF、ItemCF、CAS 等算法实现自适应推荐。</description><pubDate>Fri, 02 Jun 2017 00:00:00 GMT</pubDate><content:encoded>该论文研究如何构建网络学习空间下的智慧学习资源推送系统，涵盖数据存储、学习者建模、知识建模与推送算法设计，并整合 Dijkstra、UserCF、ItemCF、CAS 等算法实现自适应推荐。&lt;img src=&quot;https://ursb.me/api/rss-track?post=learning-system&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>再见了，我的大学</title><link>https://ursb.me/posts/summary-2017/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2017/</guid><description>回顾在广州大学的四年：从沉迷游戏到转向技术开发，经历血气胸重病与考研波折，从计算机转考哲学，最终考入中山大学哲学系，告别校园与相遇的人们。</description><pubDate>Sun, 16 Apr 2017 00:00:00 GMT</pubDate><content:encoded>回顾在广州大学的四年：从沉迷游戏到转向技术开发，经历血气胸重病与考研波折，从计算机转考哲学，最终考入中山大学哲学系，告别校园与相遇的人们。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2017&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>6 万部豆瓣电影数据分析</title><link>https://ursb.me/posts/douban-movie-analysis/</link><guid isPermaLink="true">https://ursb.me/posts/douban-movie-analysis/</guid><description>基于抓取的 6 万余部豆瓣电影数据，对比中国电影与其他国家和地区电影的评分分布，分析豆瓣评分是否存在「信用危机」争议中所说的失真问题。</description><pubDate>Mon, 16 Jan 2017 00:00:00 GMT</pubDate><content:encoded>基于抓取的 6 万余部豆瓣电影数据，对比中国电影与其他国家和地区电影的评分分布，分析豆瓣评分是否存在「信用危机」争议中所说的失真问题。&lt;img src=&quot;https://ursb.me/api/rss-track?post=douban-movie-analysis&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>B 站 2000 万用户分析</title><link>https://ursb.me/posts/bilibili-user/</link><guid isPermaLink="true">https://ursb.me/posts/bilibili-user/</guid><description>作者抓取并分析了 B 站全部 2000 万注册用户的数据，从性别、年龄、地区与注册时间等维度呈现平台早期用户画像，发现男女比例接近、用户以九零后学生群体为主。</description><pubDate>Tue, 23 Feb 2016 00:00:00 GMT</pubDate><content:encoded>作者抓取并分析了 B 站全部 2000 万注册用户的数据，从性别、年龄、地区与注册时间等维度呈现平台早期用户画像，发现男女比例接近、用户以九零后学生群体为主。&lt;img src=&quot;https://ursb.me/api/rss-track?post=bilibili-user&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item></channel></rss>
+&lt;img src=&quot;https://ursb.me/api/rss-track?post=weekly-1&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>weekly</category></item><item><title>引擎剖析：JS 中的字符串转数值</title><link>https://ursb.me/posts/js-string-to-number/</link><guid isPermaLink="true">https://ursb.me/posts/js-string-to-number/</guid><description>梳理 JavaScript 中字符串转数值的九种写法及其运行结果与性能差异，并从 V8、JavaScriptCore、QuickJS 等主流引擎源码层面，剖析 parseInt、parseFloat 等方法背后的底层实现原理。</description><pubDate>Tue, 03 May 2022 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;JS 中，字符串转数值的方式有以下 9 种：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;parseInt()&lt;/li&gt;
+&lt;li&gt;parseFloat()&lt;/li&gt;
+&lt;li&gt;Number()&lt;/li&gt;
+&lt;li&gt;Double tilde (~~) Operator&lt;/li&gt;
+&lt;li&gt;Unary Operator (+)&lt;/li&gt;
+&lt;li&gt;Math.floor()&lt;/li&gt;
+&lt;li&gt;Multiply with number&lt;/li&gt;
+&lt;li&gt;The Signed Right Shift Operator(&amp;gt;&amp;gt;)&lt;/li&gt;
+&lt;li&gt;The Unsigned Right Shift Operator(&amp;gt;&amp;gt;&amp;gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;这几种方式对运行结果的差异，如下表所示：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/covert_string_to_number.png&quot; alt=&quot;&quot; /&gt;&amp;gt; 对比表格的源码发布到了 &lt;a href=&quot;https://airing.ursb.me/web/int.html&quot;&gt;https://airing.ursb.me/web/int.html&lt;/a&gt;，需要可自取。&lt;/p&gt;
+&lt;p&gt;除了运行结果上的存在差异之外，这些方法在性能上也存在着差异。在 NodeJS V8 环境下，这几个方法微基准测试的结果如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;parseInt() x 19,140,190 ops/sec ±0.45% (92 runs sampled)
+parseFloat() x 28,203,053 ops/sec ±0.25% (95 runs sampled)
+Number() x 1,041,209,524 ops/sec ±0.20% (90 runs sampled)
+Double tilde (~~) Operator x 1,035,220,963 ops/sec ±1.65% (97 runs sampled)
+Math.floor() x 28,224,678 ops/sec ±0.23% (96 runs sampled)
+Unary Operator (+) x 1,045,129,381 ops/sec ±0.17% (95 runs sampled)
+Multiply with number x 1,044,176,084 ops/sec ±0.15% (93 runs sampled)
+The Signed Right Shift Operator(&amp;gt;&amp;gt;) x 1,046,016,782 ops/sec ±0.11% (96 runs sampled)
+The Unsigned Right Shift Operator(&amp;gt;&amp;gt;&amp;gt;) x 1,045,384,959 ops/sec ±0.08% (96 runs sampled)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可见，&lt;code&gt;parseInt()&lt;/code&gt;，&lt;code&gt;parseFloat()&lt;/code&gt;，&lt;code&gt;Math.floor()&lt;/code&gt; 的效率最低，只有其他运算 2% 左右的效率，而其中又以&lt;code&gt;parseInt()&lt;/code&gt;最慢，仅有 1%。&lt;/p&gt;
+&lt;p&gt;为什么这些方法存在着这些差异？这些运算在引擎层又是如何被解释执行的？接下来将从 V8、JavaScriptCore、QuickJS 等主流 JS 引擎的视角，探究这些方法的具体实现。&lt;/p&gt;
+&lt;p&gt;首先来看看 &lt;code&gt;parsrInt()&lt;/code&gt;。&lt;/p&gt;
+&lt;h2&gt;1. parseInt()&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://tc39.es/ecma262/#sec-parseint-string-radix&quot;&gt;ECMAScript (ECMA-262) parseInt&lt;/a&gt;
+&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/Pasted%20image%2020220503111054.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;h3&gt;1.1 V8 中的 parseInt()&lt;/h3&gt;
+&lt;p&gt;在 V8  [→ src/init/bootstrapper.cc] 中定义了 JS 语言内置的标准对象，我们可以找到其中关于 &lt;code&gt;parseInt&lt;/code&gt; 的定义：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Handle&amp;lt;JSFunction&amp;gt; number_fun = InstallFunction(isolate_, global, &quot;Number&quot;, JS_PRIMITIVE_WRAPPER_TYPE, JSPrimitiveWrapper::kHeaderSize, 0, isolate_-&amp;gt;initial_object_prototype(), Builtin::kNumberConstructor);
+
+// Install Number.parseInt and Global.parseInt.
+Handle&amp;lt;JSFunction&amp;gt; parse_int_fun = SimpleInstallFunction(isolate_, number_fun, &quot;parseInt&quot;, Builtin::kNumberParseInt, 2, true);
+
+JSObject::AddProperty(isolate_, global_object, &quot;parseInt&quot;, parse_int_fun,
+ native_context()-&amp;gt;set_global_parse_int_fun(*parse_int_fun);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可以见，Number.parseInt 和全局对象的 parseInt 都是基于 &lt;code&gt;SimpleInstallFunction&lt;/code&gt; 注册的，它会将 API 安装到 isolate 中，并将该方法与 Builtin 做绑定。JS 侧调用 &lt;code&gt;pasreInt&lt;/code&gt; 即为引擎侧调用 &lt;code&gt;Builtin::kNumberParseInt&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;Builtin (Built-in Functions) 是 V8 中在 VM 运行时可执行的代码块，用于表达运行时对 VM 的更改。目前 V8 版本中 Builtin 有下述 5 种实现方式：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Platform-dependent assembly language：很高效，但需要手动适配到所有平台，并且难以维护。&lt;/li&gt;
+&lt;li&gt;C++：风格与runtime functions非常相似，可以访问 V8 强大的运行时功能，但通常不适合性能敏感区域。&lt;/li&gt;
+&lt;li&gt;JavaScript：缓慢的运行时调用，受类型污染导致的不可预测的性能影响，以及复杂的 JS语义问题。现在 V8 不再使用 JavaScript 内置函数。&lt;/li&gt;
+&lt;li&gt;CodeStubAssembler：提供高效的低级功能，非常接近汇编语言，同时保持平台依赖无关性和可读性。&lt;/li&gt;
+&lt;li&gt;Torque：是 CodeStubAssembler 的改进版，其语法结合了 TypeScript 的一些特征，非常简单易读。强调在不损失性能的前提下尽量降低使用难度，让 Builtin 的开发更加容易一些。目前不少内置函数都是由 Torque 实现的。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;回到前文 &lt;code&gt;Builtin::kNumberParseInt&lt;/code&gt; 这个函数，在 [→ src/builtins/builtins.h] 中可以看到其定义：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// Convenience macro to avoid generating named accessors for all builtins.
+#define BUILTIN_CODE(isolate, name) \
+  (isolate)-&amp;gt;builtins()-&amp;gt;code_handle(i::Builtin::k##name)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;因此这个函数注册的原名是 &lt;code&gt;NumberParseInt&lt;/code&gt;，实现在 [→ src/builtins/number.tq] 中，是个基于 Torque 的 Builtin 实现。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ES6 #sec-number.parseint
+transitioning javascript builtin NumberParseInt(
+    js-implicit context: NativeContext)(value: JSAny, radix: JSAny): Number {
+  return ParseInt(value, radix);
+}
+
+transitioning builtin ParseInt(implicit context: Context)(
+    input: JSAny, radix: JSAny): Number {
+  try {
+    // Check if radix should be 10 (i.e. undefined, 0 or 10).
+    if (radix != Undefined &amp;amp;&amp;amp; !TaggedEqual(radix, SmiConstant(10)) &amp;amp;&amp;amp;
+        !TaggedEqual(radix, SmiConstant(0))) {
+      goto CallRuntime;
+    }
+
+    typeswitch (input) {
+      case (s: Smi): {
+        return s;
+      }
+      case (h: HeapNumber): {
+        // Check if the input value is in Signed32 range.
+        const asFloat64: float64 = Convert&amp;lt;float64&amp;gt;(h);
+        const asInt32: int32 = Signed(TruncateFloat64ToWord32(asFloat64));
+        // The sense of comparison is important for the NaN case.
+        if (asFloat64 == ChangeInt32ToFloat64(asInt32)) goto Int32(asInt32);
+
+        // Check if the absolute value of input is in the [1,1&amp;lt;&amp;lt;31[ range. Call
+        // the runtime for the range [0,1[ because the result could be -0.
+        const kMaxAbsValue: float64 = 2147483648.0;
+        const absInput: float64 = math::Float64Abs(asFloat64);
+        if (absInput &amp;lt; kMaxAbsValue &amp;amp;&amp;amp; absInput &amp;gt;= 1.0) goto Int32(asInt32);
+        goto CallRuntime;
+      }
+      case (s: String): {
+        goto String(s);
+      }
+      case (HeapObject): {
+        goto CallRuntime;
+      }
+    }
+  } label Int32(i: int32) {
+    return ChangeInt32ToTagged(i);
+  } label String(s: String) {
+    // Check if the string is a cached array index.
+    const hash: NameHash = s.raw_hash_field;
+    if (IsIntegerIndex(hash) &amp;amp;&amp;amp;
+        hash.array_index_length &amp;lt; kMaxCachedArrayIndexLength) {
+      const arrayIndex: uint32 = hash.array_index_value;
+      return SmiFromUint32(arrayIndex);
+    }
+    // Fall back to the runtime.
+    goto CallRuntime;
+  } label CallRuntime {
+    tail runtime::StringParseInt(input, radix);
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;看这段代码前，先科普下 V8 中的几个数据结构：（V8 所有数据结构的定义可以见 [→ src/objects/objects.h]）&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Smi：继承自 Object，immediate small integer，只有 31 位&lt;/li&gt;
+&lt;li&gt;HeapObject：继承自 Object，superclass for everything allocated in the heap&lt;/li&gt;
+&lt;li&gt;PrimitiveHeapObject：继承自 HeapObject&lt;/li&gt;
+&lt;li&gt;HeapNumber：继承自 PrimitiveHeapObject，存储了数字的堆对象，用于保存大整形的对象。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;我们知道 &lt;code&gt;parseInt&lt;/code&gt; 接收两个形参， 即 &lt;code&gt;parseInt(string, radix)&lt;/code&gt;，此处亦如是。 实现流程如下：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;首先判断 &lt;code&gt;radix&lt;/code&gt; 是否没传或者传了 0 或 10，如果不是，那么则不是十进制的转换，就走 runtime 中提供的 &lt;code&gt;StringParseInt&lt;/code&gt; 函数 &lt;code&gt;runtime::StringParseInt&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;如果是十进制转换就继续走，判断第一个参数的数据类型。&lt;/li&gt;
+&lt;li&gt;如果是 Smi 或者是没有越界（超 31 位）的 HeapNumber，那么就直接 return 入参，相当于没有转化；否则同样走  &lt;code&gt;runtime::StringParseInt&lt;/code&gt;。注意如果这里越界了就会走 &lt;code&gt;ChangeInt32ToTagged&lt;/code&gt;，其为 CodeStubAssembler 实现的一个函数，会强转 Int32，如果当前执行环境不允许溢出 32 位，那么转换之后的数字就会不合预期。&lt;/li&gt;
+&lt;li&gt;如果是 String，则判断是否是 hash，如果是的就找到对应整型 value 返回；否则依然走 &lt;code&gt;runtime::StringParseInt&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;那么焦点来到了 &lt;code&gt;runtime::StringParseInt&lt;/code&gt;。[→ src/runtime/runtime-numbers.cc]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ES6 18.2.5 parseInt(string, radix) slow path
+RUNTIME_FUNCTION(Runtime_StringParseInt) {
+  HandleScope handle_scope(isolate);
+  DCHECK_EQ(2, args.length());
+  Handle&amp;lt;Object&amp;gt; string = args.at(0);
+  Handle&amp;lt;Object&amp;gt; radix = args.at(1);
+
+  // Convert {string} to a String first, and flatten it.
+  Handle&amp;lt;String&amp;gt; subject;
+  ASSIGN_RETURN_FAILURE_ON_EXCEPTION(isolate, subject,
+                                     Object::ToString(isolate, string));
+  subject = String::Flatten(isolate, subject);
+
+  // Convert {radix} to Int32.
+  if (!radix-&amp;gt;IsNumber()) {
+    ASSIGN_RETURN_FAILURE_ON_EXCEPTION(isolate, radix,
+                                       Object::ToNumber(isolate, radix));
+  }
+  int radix32 = DoubleToInt32(radix-&amp;gt;Number());
+  if (radix32 != 0 &amp;amp;&amp;amp; (radix32 &amp;lt; 2 || radix32 &amp;gt; 36)) {
+    return ReadOnlyRoots(isolate).nan_value();
+  }
+
+  double result = StringToInt(isolate, subject, radix32);
+  return *isolate-&amp;gt;factory()-&amp;gt;NewNumber(result);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这段逻辑比较简单，就不再一行行解读了。值得注意的是，根据标准，如果 &lt;code&gt;radix&lt;/code&gt; 不在 2~36 的范围内，会返回 NaN。&lt;/p&gt;
+&lt;h3&gt;1.2 JavaScriptCore 中的 parseInt()&lt;/h3&gt;
+&lt;p&gt;接着我们来看看 JavaScriptCore 中的 &lt;code&gt;parseInt()&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;JavaScriptCore 中关于  JS 语言内置对象的注册都在 [→ runtime/JSGlobalObjectFuntions.cpp] 文件中：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;JSC_DEFINE_HOST_FUNCTION(globalFuncParseInt, (JSGlobalObject* globalObject, CallFrame* callFrame))
+{
+    JSValue value = callFrame-&amp;gt;argument(0);
+    JSValue radixValue = callFrame-&amp;gt;argument(1);
+
+    // Optimized handling for numbers:
+    // If the argument is 0 or a number in range 10^-6 &amp;lt;= n &amp;lt; INT_MAX+1, then parseInt
+    // results in a truncation to integer. In the case of -0, this is converted to 0.
+    //
+    // This is also a truncation for values in the range INT_MAX+1 &amp;lt;= n &amp;lt; 10^21,
+    // however these values cannot be trivially truncated to int since 10^21 exceeds
+    // even the int64_t range. Negative numbers are a little trickier, the case for
+    // values in the range -10^21 &amp;lt; n &amp;lt;= -1 are similar to those for integer, but
+    // values in the range -1 &amp;lt; n &amp;lt;= -10^-6 need to truncate to -0, not 0.
+    static const double tenToTheMinus6 = 0.000001;
+    static const double intMaxPlusOne = 2147483648.0;
+    if (value.isNumber()) {
+        double n = value.asNumber();
+        if (((n &amp;lt; intMaxPlusOne &amp;amp;&amp;amp; n &amp;gt;= tenToTheMinus6) || !n) &amp;amp;&amp;amp; radixValue.isUndefinedOrNull())
+            return JSValue::encode(jsNumber(static_cast&amp;lt;int32_t&amp;gt;(n)));
+    }
+
+    // If ToString throws, we shouldn&apos;t call ToInt32.
+    return toStringView(globalObject, value, [&amp;amp;] (StringView view) {
+        return JSValue::encode(jsNumber(parseInt(view, radixValue.toInt32(globalObject))));
+    });
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;WebKit 中的代码注释都很详尽易读，这里也不再解读了。最后，会调用 &lt;code&gt;parseInt&lt;/code&gt;，JavaScriptCore 的 &lt;code&gt;parseInt&lt;/code&gt; 的实现全放在了 [→ runtime/ParseInt.h]  中，核心代码如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;ALWAYS_INLINE static bool isStrWhiteSpace(UChar c)
+{
+    // https://tc39.github.io/ecma262/#sec-tonumber-applied-to-the-string-type
+    return Lexer&amp;lt;UChar&amp;gt;::isWhiteSpace(c) || Lexer&amp;lt;UChar&amp;gt;::isLineTerminator(c);
+}
+
+// ES5.1 15.1.2.2
+template &amp;lt;typename CharType&amp;gt;
+ALWAYS_INLINE
+static double parseInt(StringView s, const CharType* data, int radix)
+{
+    // 1. Let inputString be ToString(string).
+    // 2. Let S be a newly created substring of inputString consisting of the first character that is not a
+    //    StrWhiteSpaceChar and all characters following that character. (In other words, remove leading white
+    //    space.) If inputString does not contain any such characters, let S be the empty string.
+    int length = s.length();
+    int p = 0;
+    while (p &amp;lt; length &amp;amp;&amp;amp; isStrWhiteSpace(data[p]))
+        ++p;
+
+    // 3. Let sign be 1.
+    // 4. If S is not empty and the first character of S is a minus sign -, let sign be -1.
+    // 5. If S is not empty and the first character of S is a plus sign + or a minus sign -, then remove the first character from S.
+    double sign = 1;
+    if (p &amp;lt; length) {
+        if (data[p] == &apos;+&apos;)
+            ++p;
+        else if (data[p] == &apos;-&apos;) {
+            sign = -1;
+            ++p;
+        }
+    }
+
+    // 6. Let R = ToInt32(radix).
+    // 7. Let stripPrefix be true.
+    // 8. If R != 0,then
+    //   b. If R != 16, let stripPrefix be false.
+    // 9. Else, R == 0
+    //   a. LetR = 10.
+    // 10. If stripPrefix is true, then
+    //   a. If the length of S is at least 2 and the first two characters of S are either ―0x or ―0X,
+    //      then remove the first two characters from S and let R = 16.
+    // 11. If S contains any character that is not a radix-R digit, then let Z be the substring of S
+    //     consisting of all characters before the first such character; otherwise, let Z be S.
+    if ((radix == 0 || radix == 16) &amp;amp;&amp;amp; length - p &amp;gt;= 2 &amp;amp;&amp;amp; data[p] == &apos;0&apos; &amp;amp;&amp;amp; (data[p + 1] == &apos;x&apos; || data[p + 1] == &apos;X&apos;)) {
+        radix = 16;
+        p += 2;
+    } else if (radix == 0)
+        radix = 10;
+
+    // 8.a If R &amp;lt; 2 or R &amp;gt; 36, then return NaN.
+    if (radix &amp;lt; 2 || radix &amp;gt; 36)
+        return PNaN;
+
+    // 13. Let mathInt be the mathematical integer value that is represented by Z in radix-R notation, using the letters
+    //     A-Z and a-z for digits with values 10 through 35. (However, if R is 10 and Z contains more than 20 significant
+    //     digits, every significant digit after the 20th may be replaced by a 0 digit, at the option of the implementation;
+    //     and if R is not 2, 4, 8, 10, 16, or 32, then mathInt may be an implementation-dependent approximation to the
+    //     mathematical integer value that is represented by Z in radix-R notation.)
+    // 14. Let number be the Number value for mathInt.
+    int firstDigitPosition = p;
+    bool sawDigit = false;
+    double number = 0;
+    while (p &amp;lt; length) {
+        int digit = parseDigit(data[p], radix);
+        if (digit == -1)
+            break;
+        sawDigit = true;
+        number *= radix;
+        number += digit;
+        ++p;
+    }
+
+    // 12. If Z is empty, return NaN.
+    if (!sawDigit)
+        return PNaN;
+
+    // Alternate code path for certain large numbers.
+    if (number &amp;gt;= mantissaOverflowLowerBound) {
+        if (radix == 10) {
+            size_t parsedLength;
+            number = parseDouble(s.substring(firstDigitPosition, p - firstDigitPosition), parsedLength);
+        } else if (radix == 2 || radix == 4 || radix == 8 || radix == 16 || radix == 32)
+            number = parseIntOverflow(s.substring(firstDigitPosition, p - firstDigitPosition), radix);
+    }
+
+    // 15. Return sign x number.
+    return sign * number;
+}
+
+ALWAYS_INLINE static double parseInt(StringView s, int radix)
+{
+    if (s.is8Bit())
+        return parseInt(s, s.characters8(), radix);
+    return parseInt(s, s.characters16(), radix);
+}
+
+template&amp;lt;typename CallbackWhenNoException&amp;gt;
+static ALWAYS_INLINE typename std::invoke_result&amp;lt;CallbackWhenNoException, StringView&amp;gt;::type toStringView(JSGlobalObject* globalObject, JSValue value, CallbackWhenNoException callback)
+{
+    VM&amp;amp; vm = getVM(globalObject);
+    auto scope = DECLARE_THROW_SCOPE(vm);
+    JSString* string = value.toStringOrNull(globalObject);
+    EXCEPTION_ASSERT(!!scope.exception() == !string);
+    if (UNLIKELY(!string))
+        return { };
+    auto viewWithString = string-&amp;gt;viewWithUnderlyingString(globalObject);
+    RETURN_IF_EXCEPTION(scope, { });
+    RELEASE_AND_RETURN(scope, callback(viewWithString.view));
+}
+
+// Mapping from integers 0..35 to digit identifying this value, for radix 2..36.
+const char radixDigits[] = &quot;0123456789abcdefghijklmnopqrstuvwxyz&quot;;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;直接贴出了代码，因为 JavaScriptCore 中的 API 都是严格按照  &lt;a href=&quot;https://tc39.es/ecma262/#sec-parseint-string-radix&quot;&gt;ECMAScript (ECMA-262) parseInt&lt;/a&gt; 标准一步一步按流程实现，可读性和注释也很好，强烈建议读者自己阅读一下，此处不再解读。&lt;/p&gt;
+&lt;h3&gt;1.3 QuickJS 中的 parseInt()&lt;/h3&gt;
+&lt;p&gt;QuickJS 的核心代码都在 [→ quickjs.c] 中，首先是 &lt;code&gt;parseInt&lt;/code&gt; 的注册代码：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/* global object */
+static const JSCFunctionListEntry js_global_funcs[] = {
+    JS_CFUNC_DEF(&quot;parseInt&quot;, 2, js_parseInt ),
+//...
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;js_parseInt&lt;/code&gt; 的实现逻辑如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static JSValue js_parseInt(JSContext *ctx, JSValueConst this_val,
+                           int argc, JSValueConst *argv)
+{
+    const char *str, *p;
+    int radix, flags;
+    JSValue ret;
+
+    str = JS_ToCString(ctx, argv[0]);
+    if (!str)
+        return JS_EXCEPTION;
+    if (JS_ToInt32(ctx, &amp;amp;radix, argv[1])) {
+        JS_FreeCString(ctx, str);
+        return JS_EXCEPTION;
+    }
+    if (radix != 0 &amp;amp;&amp;amp; (radix &amp;lt; 2 || radix &amp;gt; 36)) {
+        ret = JS_NAN;
+    } else {
+        p = str;
+        p += skip_spaces(p);
+        flags = ATOD_INT_ONLY | ATOD_ACCEPT_PREFIX_AFTER_SIGN;
+        ret = js_atof(ctx, p, NULL, radix, flags);
+    }
+    JS_FreeCString(ctx, str);
+    return ret;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Bellard 大神的代码注释很少，但同时也非常精炼。&lt;/p&gt;
+&lt;p&gt;至此，本文介绍完了三个引擎下各自 &lt;code&gt;parseInt&lt;/code&gt; 的实现，三者都是基于标准的实现，但由于代码风格不同，读起来也像是阅读三个风格不同散文大家的作品。&lt;/p&gt;
+&lt;p&gt;不过标准和实现，我们可以发现 &lt;code&gt;parseInt&lt;/code&gt; 在真正执行字符串转数字这个操作做了非常多的前置操作，如入参合法判断、入参默认值、字符串格式判断与规整化、越界判断等等，最后再交由 runtime 处理。因此，我们不难推出其效率略低的原因。&lt;/p&gt;
+&lt;p&gt;接下来，我们再简单看看 &lt;code&gt;parseFloat&lt;/code&gt;。&lt;/p&gt;
+&lt;h2&gt;2. parseFloat()&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://tc39.es/ecma262/#sec-parsefloat-string&quot;&gt;ECMAScript (ECMA-262) parseFloat&lt;/a&gt;
+&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/Pasted%20image%2020220503110924.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;根据标准，parseFloat 与 parseInt 有两点明显的不同：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;仅支持一个入参，不支持进制转换&lt;/li&gt;
+&lt;li&gt;返回值支持浮点型&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;2.1 V8 中的 parseFloat()&lt;/h3&gt;
+&lt;p&gt;V8 中 &lt;code&gt;parseFloat&lt;/code&gt; 的相关逻辑都紧挨着 &lt;code&gt;parseInt&lt;/code&gt;，这里直接贴出关键实现：&lt;/p&gt;
+&lt;p&gt;[→ src/builtins/number.tq]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ES6 #sec-number.parsefloat
+transitioning javascript builtin NumberParseFloat(
+    js-implicit context: NativeContext)(value: JSAny): Number {
+  try {
+    typeswitch (value) {
+      case (s: Smi): {
+        return s;
+      }
+      case (h: HeapNumber): {
+        // The input is already a Number. Take care of -0.
+        // The sense of comparison is important for the NaN case.
+        return (Convert&amp;lt;float64&amp;gt;(h) == 0) ? SmiConstant(0) : h;
+      }
+      case (s: String): {
+        goto String(s);
+      }
+      case (HeapObject): {
+        goto String(string::ToString(context, value));
+      }
+    }
+  } label String(s: String) {
+    // Check if the string is a cached array index.
+    const hash: NameHash = s.raw_hash_field;
+    if (IsIntegerIndex(hash) &amp;amp;&amp;amp;
+        hash.array_index_length &amp;lt; kMaxCachedArrayIndexLength) {
+      const arrayIndex: uint32 = hash.array_index_value;
+      return SmiFromUint32(arrayIndex);
+    }
+    // Fall back to the runtime to convert string to a number.
+    return runtime::StringParseFloat(s);
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;[→ src/runtime/runtime-numbers.cc]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ES6 18.2.4 parseFloat(string)
+RUNTIME_FUNCTION(Runtime_StringParseFloat) {
+  HandleScope shs(isolate);
+  DCHECK_EQ(1, args.length());
+  Handle&amp;lt;String&amp;gt; subject = args.at&amp;lt;String&amp;gt;(0);
+
+  double value = StringToDouble(isolate, subject, ALLOW_TRAILING_JUNK,
+                                std::numeric_limits&amp;lt;double&amp;gt;::quiet_NaN());
+
+  return *isolate-&amp;gt;factory()-&amp;gt;NewNumber(value);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;因标准中的流程更为简易，因此较 &lt;code&gt;parseInt&lt;/code&gt; 而言， &lt;code&gt;parseFloat&lt;/code&gt; 更加简单易读。&lt;/p&gt;
+&lt;h3&gt;2.2 JavaScriptCore 中的 parseFloat()&lt;/h3&gt;
+&lt;p&gt;在 JavaScriptCore 中，&lt;code&gt;parseFloat&lt;/code&gt; 的逻辑则更加简洁明了：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static double parseFloat(StringView s)
+{
+    unsigned size = s.length();
+
+    if (size == 1) {
+        UChar c = s[0];
+        if (isASCIIDigit(c))
+            return c - &apos;0&apos;;
+        return PNaN;
+    }
+
+    if (s.is8Bit()) {
+        const LChar* data = s.characters8();
+        const LChar* end = data + size;
+
+        // Skip leading white space.
+        for (; data &amp;lt; end; ++data) {
+            if (!isStrWhiteSpace(*data))
+                break;
+        }
+
+        // Empty string.
+        if (data == end)
+            return PNaN;
+
+        return jsStrDecimalLiteral(data, end);
+    }
+
+    const UChar* data = s.characters16();
+    const UChar* end = data + size;
+
+    // Skip leading white space.
+    for (; data &amp;lt; end; ++data) {
+        if (!isStrWhiteSpace(*data))
+            break;
+    }
+
+    // Empty string.
+    if (data == end)
+        return PNaN;
+
+    return jsStrDecimalLiteral(data, end);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;2.3 QuickJS 中的 parseFloat()&lt;/h3&gt;
+&lt;p&gt;而对比 JavaScriptCore，QuickJS 则短短 12 行：&lt;/p&gt;
+&lt;p&gt;[→ quickjs.c]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static JSValue js_parseFloat(JSContext *ctx, JSValueConst this_val,
+                             int argc, JSValueConst *argv)
+{
+    const char *str, *p;
+    JSValue ret;
+
+    str = JS_ToCString(ctx, argv[0]);
+    if (!str)
+        return JS_EXCEPTION;
+    p = str;
+    p += skip_spaces(p);
+    ret = js_atof(ctx, p, NULL, 10, 0);
+    JS_FreeCString(ctx, str);
+    return ret;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;不过对比之后可以知道，QuickJS 这里之所以短小，是没有做 ASCII 和 8Bit 的兼容。阅读 &lt;a href=&quot;https://tc39.es/ecma262/#sec-parsefloat-string&quot;&gt;ECMAScript (ECMA-262) parseFloat&lt;/a&gt; 之后可以发现，QuickJS 这里的处理其实没有什么问题，最新的标准中并没有要求解释器要这样的兼容。&lt;/p&gt;
+&lt;h2&gt;3. Number()&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://tc39.es/ecma262/#sec-number-constructor-number-value&quot;&gt;ECMAScript (ECMA-262) Number ( value )&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/Pasted%20image%2020220503110831.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;h3&gt;3.1 V8 中的 Number()&lt;/h3&gt;
+&lt;p&gt;Number 作为全局对象，定义还是在  [→ src/init/bootstrapper.cc] 中，在前文介绍 &lt;code&gt;Number.parseInt&lt;/code&gt; 的注册时已然介绍过，我们回顾下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Handle&amp;lt;JSFunction&amp;gt; number_fun = InstallFunction(
+        isolate_, global, &quot;Number&quot;, JS_PRIMITIVE_WRAPPER_TYPE,
+        JSPrimitiveWrapper::kHeaderSize, 0,
+        isolate_-&amp;gt;initial_object_prototype(), Builtin::kNumberConstructor);
+number_fun-&amp;gt;shared().DontAdaptArguments();
+number_fun-&amp;gt;shared().set_length(1);
+InstallWithIntrinsicDefaultProto(isolate_, number_fun,
+                                     Context::NUMBER_FUNCTION_INDEX);
+
+// Create the %NumberPrototype%
+Handle&amp;lt;JSPrimitiveWrapper&amp;gt; prototype = Handle&amp;lt;JSPrimitiveWrapper&amp;gt;::cast(
+        factory-&amp;gt;NewJSObject(number_fun, AllocationType::kOld));
+prototype-&amp;gt;set_value(Smi::zero());
+JSFunction::SetPrototype(number_fun, prototype);
+
+// Install the &quot;constructor&quot; property on the {prototype}.
+JSObject::AddProperty(isolate_, prototype, factory-&amp;gt;constructor_string(),
+                          number_fun, DONT_ENUM);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这段代码处理注册了 &lt;code&gt;Number&lt;/code&gt; 这个对象之外，还初始化了它的原型链，并把构造函数添加到了它的原型链上。构造函数 &lt;code&gt;Builtin::kNumberConstructor&lt;/code&gt; 是 Torque 实现的 Builtin，[→ src/builtins/constructor.tq] ，具体实现如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ES #sec-number-constructor
+transitioning javascript builtin
+NumberConstructor(
+    js-implicit context: NativeContext, receiver: JSAny, newTarget: JSAny,
+    target: JSFunction)(...arguments): JSAny {
+  // 1. If no arguments were passed to this function invocation, let n be +0.
+  let n: Number = 0;
+  if (arguments.length &amp;gt; 0) {
+    // 2. Else,
+    //    a. Let prim be ? ToNumeric(value).
+    //    b. If Type(prim) is BigInt, let n be the Number value for prim.
+    //    c. Otherwise, let n be prim.
+    const value = arguments[0];
+    n = ToNumber(value, BigIntHandling::kConvertToNumber);
+  }
+
+  // 3. If NewTarget is undefined, return n.
+  if (newTarget == Undefined) return n;
+
+  // 4. Let O be ? OrdinaryCreateFromConstructor(NewTarget,
+  //    &quot;%NumberPrototype%&quot;, « [[NumberData]] »).
+  // 5. Set O.[[NumberData]] to n.
+  // 6. Return O.
+
+  // We ignore the normal target parameter and load the value from the
+  // current frame here in order to reduce register pressure on the fast path.
+  const target: JSFunction = LoadTargetFromFrame();
+  const result = UnsafeCast&amp;lt;JSPrimitiveWrapper&amp;gt;(
+      FastNewObject(context, target, UnsafeCast&amp;lt;JSReceiver&amp;gt;(newTarget)));
+  result.value = n;
+  return result;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;注释中的 1-6 一一对应着[ECMAScript (ECMA-262) Number ( value )]标准中的流程 1-6，因此本文不再花篇章赘述其实现。需要注意的是，标准中明确说明了 Number 是支持 BigInt 的，各引擎的实现也着重注意了这点，这也证明了我们之前运算对照表中的结果。&lt;/p&gt;
+&lt;h3&gt;3.2 JavaScriptCore 中的 Number()&lt;/h3&gt;
+&lt;p&gt;JavaScriptCore 中的这段代码则缺少注释，但逻辑上与 V8 一模一样，遵循标准：&lt;/p&gt;
+&lt;p&gt;[→ runtime/NumberConstructor.cpp]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;// ECMA 15.7.1
+JSC_DEFINE_HOST_FUNCTION(constructNumberConstructor, (JSGlobalObject* globalObject, CallFrame* callFrame))
+{
+    VM&amp;amp; vm = globalObject-&amp;gt;vm();
+    auto scope = DECLARE_THROW_SCOPE(vm);
+    double n = 0;
+    if (callFrame-&amp;gt;argumentCount()) {
+        JSValue numeric = callFrame-&amp;gt;uncheckedArgument(0).toNumeric(globalObject);
+        RETURN_IF_EXCEPTION(scope, { });
+        if (numeric.isNumber())
+            n = numeric.asNumber();
+        else {
+            ASSERT(numeric.isBigInt());
+            numeric = JSBigInt::toNumber(numeric);
+            ASSERT(numeric.isNumber());
+            n = numeric.asNumber();
+        }
+    }
+
+    JSObject* newTarget = asObject(callFrame-&amp;gt;newTarget());
+    Structure* structure = JSC_GET_DERIVED_STRUCTURE(vm, numberObjectStructure, newTarget, callFrame-&amp;gt;jsCallee());
+    RETURN_IF_EXCEPTION(scope, { });
+
+    NumberObject* object = NumberObject::create(vm, structure);
+    object-&amp;gt;setInternalValue(vm, jsNumber(n));
+    return JSValue::encode(object);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;3.3 QuickJS 中的 Number()&lt;/h3&gt;
+&lt;p&gt;Number 对象及其原型链的注册代码如下所示：&lt;/p&gt;
+&lt;p&gt;[→ quickjs.c]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;void JS_AddIntrinsicBaseObjects(JSContext *ctx)
+{
+//...
+
+/* Number */
+    ctx-&amp;gt;class_proto[JS_CLASS_NUMBER] = JS_NewObjectProtoClass(ctx, ctx-&amp;gt;class_proto[JS_CLASS_OBJECT], JS_CLASS_NUMBER);
+    
+    JS_SetObjectData(ctx, ctx-&amp;gt;class_proto[JS_CLASS_NUMBER], JS_NewInt32(ctx, 0));
+    JS_SetPropertyFunctionList(ctx, ctx-&amp;gt;class_proto[JS_CLASS_NUMBER], js_number_proto_funcs, countof(js_number_proto_funcs));
+    
+    number_obj = JS_NewGlobalCConstructor(ctx, &quot;Number&quot;, js_number_constructor, 1, ctx-&amp;gt;class_proto[JS_CLASS_NUMBER]);
+    
+    JS_SetPropertyFunctionList(ctx, number_obj, js_number_funcs, countof(js_number_funcs));
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;同样的时候，在原型链注册的时候绑上了构造函数 &lt;code&gt;js_number_constructor&lt;/code&gt; ：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static JSValue js_number_constructor(JSContext *ctx, JSValueConst new_target,
+                                     int argc, JSValueConst *argv)
+{
+    JSValue val, obj;
+    if (argc == 0) {
+        val = JS_NewInt32(ctx, 0);
+    } else {
+        val = JS_ToNumeric(ctx, argv[0]);
+        if (JS_IsException(val))
+            return val;
+        switch(JS_VALUE_GET_TAG(val)) {
+#ifdef CONFIG_BIGNUM
+        case JS_TAG_BIG_INT:
+        case JS_TAG_BIG_FLOAT:
+            {
+                JSBigFloat *p = JS_VALUE_GET_PTR(val);
+                double d;
+                bf_get_float64(&amp;amp;p-&amp;gt;num, &amp;amp;d, BF_RNDN);
+                JS_FreeValue(ctx, val);
+                val = __JS_NewFloat64(ctx, d);
+            }
+            break;
+        case JS_TAG_BIG_DECIMAL:
+            val = JS_ToStringFree(ctx, val);
+            if (JS_IsException(val))
+                return val;
+            val = JS_ToNumberFree(ctx, val);
+            if (JS_IsException(val))
+                return val;
+            break;
+#endif
+        default:
+            break;
+        }
+    }
+    if (!JS_IsUndefined(new_target)) {
+        obj = js_create_from_ctor(ctx, new_target, JS_CLASS_NUMBER);
+        if (!JS_IsException(obj))
+            JS_SetObjectData(ctx, obj, val);
+        return obj;
+    } else {
+        return val;
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;值得关注的是 QuickJS 追求精简小巧，因此可以自行配置是否支持 BigInt，其余逻辑依然遵循标准。&lt;/p&gt;
+&lt;h2&gt;4. Double tilde (~~) Operator&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://tc39.es/ecma262/#sec-bitwise-not-operator-runtime-semantics-evaluation&quot;&gt;ECMAScript (ECMA-262) Bitwise NOT Operator&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/Pasted%20image%2020220503113745.png&quot; alt=&quot;&quot; /&gt;使用 ~ 运算符利用到了标准中的第 2 步，对被计算的值做类型转换，从而将字符串转成数值。这里我们关注这个环节具体是在引擎中的哪个步骤完成的。&lt;/p&gt;
+&lt;h3&gt;4.1 V8 中的 BitwiseNot&lt;/h3&gt;
+&lt;p&gt;首先看看 V8 中对一元运算符的判断：&lt;/p&gt;
+&lt;p&gt;[→ src/parsing/token.h]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static bool IsUnaryOp(Value op) { return base::IsInRange(op, ADD, VOID); }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;定义在 ADD 和 VOID 范围内的 op，都是一元运算符，具体包括 (可见 [→ src/parsing/token.h])，其中 SUB 和 ADD 定义在二元运算符列表的末端，在 IsUnaryOp 中它们也会命中一元符的判断：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;E(T, ADD, &quot;+&quot;, 12)
+E(T, SUB, &quot;-&quot;, 12)
+T(NOT, &quot;!&quot;, 0)
+T(BIT_NOT, &quot;~&quot;, 0)
+K(DELETE, &quot;delete&quot;, 0)
+K(TYPEOF, &quot;typeof&quot;, 0)
+K(VOID, &quot;void&quot;, 0)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;之后进入语法分析阶段，解析 AST 树的过程中，遇到一元运算符会做相应的处理，先调用 &lt;code&gt;ParseUnaryOrPrefixExpression&lt;/code&gt; 之后构建一元运算符表达式 &lt;code&gt;BuildUnaryExpression&lt;/code&gt;：&lt;/p&gt;
+&lt;p&gt;[→ src/parsing/parser-base.h]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;template &amp;lt;typename Impl&amp;gt;
+typename ParserBase&amp;lt;Impl&amp;gt;::ExpressionT
+ParserBase&amp;lt;Impl&amp;gt;::ParseUnaryExpression() {
+  // UnaryExpression ::
+  //   PostfixExpression
+  //   &apos;delete&apos; UnaryExpression
+  //   &apos;void&apos; UnaryExpression
+  //   &apos;typeof&apos; UnaryExpression
+  //   &apos;++&apos; UnaryExpression
+  //   &apos;--&apos; UnaryExpression
+  //   &apos;+&apos; UnaryExpression
+  //   &apos;-&apos; UnaryExpression
+  //   &apos;~&apos; UnaryExpression
+  //   &apos;!&apos; UnaryExpression
+  //   [+Await] AwaitExpression[?Yield]
+
+  Token::Value op = peek();
+  // 一元运算符处理
+  if (Token::IsUnaryOrCountOp(op)) return ParseUnaryOrPrefixExpression();
+  if (is_await_allowed() &amp;amp;&amp;amp; op == Token::AWAIT) {
+// await 处理
+    return ParseAwaitExpression();
+  }
+  return ParsePostfixExpression();
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;template &amp;lt;typename Impl&amp;gt;
+typename ParserBase&amp;lt;Impl&amp;gt;::ExpressionT
+ParserBase&amp;lt;Impl&amp;gt;::ParseUnaryOrPrefixExpression() {
+//...
+
+//...
+ // Allow the parser&apos;s implementation to rewrite the expression.
+   return impl()-&amp;gt;BuildUnaryExpression(expression, op, pos);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;[→ src/parsing/parser.cc]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Expression* Parser::BuildUnaryExpression(Expression* expression,
+                                         Token::Value op, int pos) {
+  DCHECK_NOT_NULL(expression);
+  const Literal* literal = expression-&amp;gt;AsLiteral();
+  if (literal != nullptr) {
+// !
+    if (op == Token::NOT) {
+      // Convert the literal to a boolean condition and negate it.
+      return factory()-&amp;gt;NewBooleanLiteral(literal-&amp;gt;ToBooleanIsFalse(), pos);
+    } else if (literal-&amp;gt;IsNumberLiteral()) {
+      // Compute some expressions involving only number literals.
+      double value = literal-&amp;gt;AsNumber();
+      switch (op) {
+    // +
+        case Token::ADD:
+          return expression;
+        // -
+        case Token::SUB:
+          return factory()-&amp;gt;NewNumberLiteral(-value, pos);
+        // ~
+        case Token::BIT_NOT:
+          return factory()-&amp;gt;NewNumberLiteral(~DoubleToInt32(value), pos);
+        default:
+          break;
+      }
+    }
+  }
+  return factory()-&amp;gt;NewUnaryOperation(op, expression, pos);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果字面量是数值型且一元运算符此刻不是 NOT（!），那么会把 Value 会转成 Number，如果是 BIT_NOT 再转成 INT32 进行取反运算。&lt;/p&gt;
+&lt;h3&gt;4.2 JavaScriptCore 中的 BitwiseNot&lt;/h3&gt;
+&lt;p&gt;同样在语法分析生成 AST 阶段，处理到 TILDE（~） 这个 token 后，创建表达式时会做类型转换的工作：&lt;/p&gt;
+&lt;p&gt;[→ Parser/Parser.cpp]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;template &amp;lt;typename LexerType&amp;gt;
+template &amp;lt;class TreeBuilder&amp;gt; TreeExpression Parser&amp;lt;LexerType&amp;gt;::parseUnaryExpression(TreeBuilder&amp;amp; context)
+{
+//... 省略无关代码
+ while (tokenStackDepth) {
+ switch (tokenType) {
+//... 省略无关代码
+// ~
+case TILDE:
+     expr = context.makeBitwiseNotNode(location, expr);
+     break;
+     // +
+case PLUS:
+      expr = context.createUnaryPlus(location, expr);
+     break;
+//... 省略无关代码
+}
+}
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;[→ parser/ASTBuilder.h]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;ExpressionNode* ASTBuilder::makeBitwiseNotNode(const JSTokenLocation&amp;amp; location, ExpressionNode* expr)
+{
+if (expr-&amp;gt;isNumber())
+        return createIntegerLikeNumber(location, ~toInt32(static_cast&amp;lt;NumberNode*&amp;gt;(expr)-&amp;gt;value()));
+    return new (m_parserArena) BitwiseNotNode(location, expr);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;[→ parser/NodeConstructors.h]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;inline BitwiseNotNode::BitwiseNotNode(const JSTokenLocation&amp;amp; location, ExpressionNode* expr)
+        : UnaryOpNode(location, ResultType::forBitOp(), expr, op_bitnot)
+{
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;[→ parser/ResultType.h]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static constexpr ResultType forBitOp()
+{
+    return bigIntOrInt32Type();
+}
+
+static constexpr ResultType bigIntOrInt32Type()
+{
+    return ResultType(TypeMaybeBigInt | TypeInt32 | TypeMaybeNumber);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;4.3 QuickJS 中的 BitwiseNot&lt;/h3&gt;
+&lt;p&gt;QuickJS 在语法分析阶段，遇到 ~ 这个 token 会调用 &lt;code&gt;emit_op(s, OP_not)&lt;/code&gt;：&lt;/p&gt;
+&lt;p&gt;[→ quickjs.c]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/* allowed parse_flags: PF_ARROW_FUNC, PF_POW_ALLOWED, PF_POW_FORBIDDEN */
+static __exception int js_parse_unary(JSParseState *s, int parse_flags)
+{
+    int op;
+
+    switch(s-&amp;gt;token.val) {
+    case &apos;+&apos;:
+    case &apos;-&apos;:
+    case &apos;!&apos;:
+    case &apos;~&apos;:
+    case TOK_VOID:
+        op = s-&amp;gt;token.val;
+        if (next_token(s))
+            return -1;
+        if (js_parse_unary(s, PF_POW_FORBIDDEN))
+            return -1;
+        switch(op) {
+        case &apos;-&apos;:
+            emit_op(s, OP_neg);
+            break;
+        case &apos;+&apos;:
+            emit_op(s, OP_plus);
+            break;
+        case &apos;!&apos;:
+            emit_op(s, OP_lnot);
+            break;
+        case &apos;~&apos;:
+            emit_op(s, OP_not);
+            break;
+        case TOK_VOID:
+            emit_op(s, OP_drop);
+            emit_op(s, OP_undefined);
+            break;
+        default:
+            abort();
+        }
+        parse_flags = 0;
+        break;
+//...
+}
+    //...
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;emit_op&lt;/code&gt; 会生成 OP_not 字节码操作符，并将源码保存在 fd-&amp;gt;byte_code 里。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static void emit_op(JSParseState *s, uint8_t val)
+{
+    JSFunctionDef *fd = s-&amp;gt;cur_func;
+    DynBuf *bc = &amp;amp;fd-&amp;gt;byte_code;
+
+    /* Use the line number of the last token used, not the next token,
+       nor the current offset in the source file.
+     */
+    if (unlikely(fd-&amp;gt;last_opcode_line_num != s-&amp;gt;last_line_num)) {
+        dbuf_putc(bc, OP_line_num);
+        dbuf_put_u32(bc, s-&amp;gt;last_line_num);
+        fd-&amp;gt;last_opcode_line_num = s-&amp;gt;last_line_num;
+    }
+    fd-&amp;gt;last_opcode_pos = bc-&amp;gt;size;
+    dbuf_putc(bc, val);
+}
+
+int dbuf_putc(DynBuf *s, uint8_t c)
+{
+return dbuf_put(s, &amp;amp;c, 1);
+}
+
+int dbuf_put(DynBuf *s, const uint8_t *data, size_t len)
+{
+    if (unlikely((s-&amp;gt;size + len) &amp;gt; s-&amp;gt;allocated_size)) {
+        if (dbuf_realloc(s, s-&amp;gt;size + len))
+            return -1;
+    }
+    memcpy(s-&amp;gt;buf + s-&amp;gt;size, data, len);
+    s-&amp;gt;size += len;
+    return 0;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;QuickJS 解释执行的函数是 &lt;code&gt;JS_EvalFunctionInternal&lt;/code&gt;，其会调用 &lt;code&gt;JS_CallFree&lt;/code&gt; 进行字节码的解释执行，其核心逻辑是调用的 &lt;code&gt;JS_CallInternal&lt;/code&gt; 函数。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/* argv[] is modified if (flags &amp;amp; JS_CALL_FLAG_COPY_ARGV) = 0. */
+static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+                               JSValueConst this_obj, JSValueConst new_target,
+                               int argc, JSValue *argv, int flags)
+{
+    JSRuntime *rt = caller_ctx-&amp;gt;rt;
+    JSContext *ctx;
+    JSObject *p;
+    JSFunctionBytecode *b;
+    JSStackFrame sf_s, *sf = &amp;amp;sf_s;
+    const uint8_t *pc;
+// ...省略无关代码
+
+for(;;) {
+int call_argc;
+JSValue *call_argv;
+SWITCH(pc) {
+// ...
+CASE(OP_not):
+{
+JSValue op1;
+op1 = sp[-1];
+// 如果是整型
+if (JS_VALUE_GET_TAG(op1) == JS_TAG_INT) {
+sp[-1] = JS_NewInt32(ctx, ~JS_VALUE_GET_INT(op1));
+// 如果不是整型
+} else {
+if (js_not_slow(ctx, sp))
+goto exception;
+}
+}
+BREAK;
+// ...
+}
+// ...
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可见，解析到 OP_not 时， 如果是整型就直接取反，否则就调用 &lt;code&gt;js_not_slow&lt;/code&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static no_inline int js_not_slow(JSContext *ctx, JSValue *sp)
+{
+    int32_t v1;
+
+    if (unlikely(JS_ToInt32Free(ctx, &amp;amp;v1, sp[-1]))) {
+        sp[-1] = JS_UNDEFINED;
+        return -1;
+    }
+    sp[-1] = JS_NewInt32(ctx, ~v1);
+    return 0;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;js_not_slow&lt;/code&gt; 会尝试转整型，转不了就转 -1，转的了就转整型后取反。&lt;code&gt;JS_ToInt32Free&lt;/code&gt; 转换逻辑如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/* return (&amp;lt;0, 0) in case of exception */
+static int JS_ToInt32Free(JSContext *ctx, int32_t *pres, JSValue val)
+{
+ redo:
+tag = JS_VALUE_GET_NORM_TAG(val);
+switch(tag) {
+case JS_TAG_INT:
+case JS_TAG_BOOL:
+case JS_TAG_NULL:
+case JS_TAG_UNDEFINED:
+ret = JS_VALUE_GET_INT(val);
+break;
+// ...
+default:
+val = JS_ToNumberFree(ctx, val);
+if (JS_IsException(val)) {
+*pres = 0;
+return -1;
+}
+goto redo;
+}
+    *pres = ret;
+    return 0;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;对于字符串，会走到 &lt;code&gt;JS_ToNumberFree&lt;/code&gt;，之后调用 &lt;code&gt;JS_ToNumberHintFree&lt;/code&gt;，涉及到字符串处理的核心逻辑如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static JSValue JS_ToNumberHintFree(JSContext *ctx, JSValue val,
+                                   JSToNumberHintEnum flag)
+{
+    uint32_t tag;
+    JSValue ret;
+
+ redo:
+    tag = JS_VALUE_GET_NORM_TAG(val);
+    switch(tag) {
+    // ...省略无关逻辑
+case JS_TAG_STRING:
+        {
+            const char *str;
+            const char *p;
+            size_t len;
+            
+            str = JS_ToCStringLen(ctx, &amp;amp;len, val);
+            JS_FreeValue(ctx, val);
+            if (!str)
+                return JS_EXCEPTION;
+            p = str;
+            p += skip_spaces(p);
+            if ((p - str) == len) {
+                ret = JS_NewInt32(ctx, 0);
+            } else {
+                int flags = ATOD_ACCEPT_BIN_OCT;
+                ret = js_atof(ctx, p, &amp;amp;p, 0, flags);
+                if (!JS_IsException(ret)) {
+                    p += skip_spaces(p);
+                    if ((p - str) != len) {
+                        JS_FreeValue(ctx, ret);
+                        ret = JS_NAN;
+                    }
+                }
+            }
+            JS_FreeCString(ctx, str);
+        }
+        break;
+// ...省略无关逻辑
+}
+// ...省略无关逻辑
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可以转化的用 &lt;code&gt;JS_NewInt32&lt;/code&gt; 去处理，否则返回 NaN。&lt;/p&gt;
+&lt;h2&gt;5. Unary Operator (+)&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://tc39.es/ecma262/#sec-unary-plus-operator-runtime-semantics-evaluation&quot;&gt;ECMAScript (ECMA-262) Unary Plus Operator&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://airing.ursb.me/image/blog/media/20220503/Pasted%20image%2020220503114251.png&quot; alt=&quot;&quot; /&gt;一元运算符加号是笔者最喜欢用的一种字符串转数值的方式，标准中它没有什么花里胡哨的、非常简介明了，就是用来做数值类型转换的。&lt;/p&gt;
+&lt;h3&gt;5.1 V8 中的 UnaryPlus&lt;/h3&gt;
+&lt;p&gt;语法分析阶段同 Double tilde (~~) Operator，此处不再赘述。&lt;/p&gt;
+&lt;h3&gt;5.2 JavaScriptCore 中的 UnaryPlus&lt;/h3&gt;
+&lt;p&gt;语法分析阶段同 Double tilde (~~) Operator，此处不再赘述。&lt;/p&gt;
+&lt;h3&gt;5.3 QuickJS 中的 UnaryPlus&lt;/h3&gt;
+&lt;p&gt;语法分析阶段同 Double tilde (~~) Operator，此处不再赘述。最后依然走到 &lt;code&gt;JS_CallInternal&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;[→ quickjs.c]&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;/* argv[] is modified if (flags &amp;amp; JS_CALL_FLAG_COPY_ARGV) = 0. */
+static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+                               JSValueConst this_obj, JSValueConst new_target,
+                               int argc, JSValue *argv, int flags)
+{
+    JSRuntime *rt = caller_ctx-&amp;gt;rt;
+    JSContext *ctx;
+    JSObject *p;
+    JSFunctionBytecode *b;
+    JSStackFrame sf_s, *sf = &amp;amp;sf_s;
+    const uint8_t *pc;
+// ...省略无关代码
+
+for(;;) {
+int call_argc;
+JSValue *call_argv;
+SWITCH(pc) {
+// ...
+CASE(OP_plus):
+{
+    JSValue op1;
+uint32_t tag;
+op1 = sp[-1];
+tag = JS_VALUE_GET_TAG(op1);
+if (tag == JS_TAG_INT || JS_TAG_IS_FLOAT64(tag)) {
+} else {
+if (js_unary_arith_slow(ctx, sp, opcode))
+ goto exception;
+}
+BREAK;
+}
+// ...省略无关代码
+}
+}
+// ...省略无关代码
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可以发现当操作数是 Int 或 Float 时，就直接不处理，和标准中规范的一致。而其他情况就调用 &lt;code&gt;js_unary_arith_slow&lt;/code&gt;，若调用过程中遇到异常就走异常逻辑：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;static no_inline __exception int js_unary_arith_slow(JSContext *ctx, JSValue *sp, OPCodeEnum op)
+{
+    JSValue op1;
+    double d;
+
+    op1 = sp[-1];
+    if (unlikely(JS_ToFloat64Free(ctx, &amp;amp;d, op1))) {
+        sp[-1] = JS_UNDEFINED;
+        return -1;
+    }
+    switch(op) {
+    case OP_inc:
+        d++;
+        break;
+    case OP_dec:
+        d--;
+        break;
+    case OP_plus:
+        break;
+    case OP_neg:
+        d = -d;
+        break;
+    default:
+        abort();
+    }
+    sp[-1] = JS_NewFloat64(ctx, d);
+    return 0;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这里的 &lt;code&gt;JS_ToFloat64Free&lt;/code&gt; 的内部处理逻辑和和  4.3 时的 &lt;code&gt;JS_ToFloat64Free&lt;/code&gt; 一样，不再赘述。&lt;code&gt;js_unary_arith_slow&lt;/code&gt; 处理完数值转换之后，若运算符是一元运算加号，则直接返回；否则还会根据运算符再做相应的运算处理，如自增符还需要+1 等。&lt;/p&gt;
+&lt;p&gt;至此，我们讲解了以下 5 个方法在解释器中的具体实现：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;parseInt()&lt;/li&gt;
+&lt;li&gt;parseFloat()&lt;/li&gt;
+&lt;li&gt;Number()&lt;/li&gt;
+&lt;li&gt;Double tilde (~~) Operator&lt;/li&gt;
+&lt;li&gt;Unary Operator (+)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;除却以上 5 个数值转换方法之外，还有以下 4 个方法，因篇幅问题本文暂且不再详述：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Math.floor()&lt;/li&gt;
+&lt;li&gt;Multiply with number&lt;/li&gt;
+&lt;li&gt;The Signed Right Shift Operator(&amp;gt;&amp;gt;)&lt;/li&gt;
+&lt;li&gt;The Unsigned Right Shift Operator(&amp;gt;&amp;gt;&amp;gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;字符串转数值各有优劣，使用者可根据自己的需要进行选用，以下是我个人总结的一些经验：&lt;/p&gt;
+&lt;p&gt;如果返回值只要求整形：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;追求代码简洁和执行效率，对输入值有一定的把握（无需防御），优先选用 Unary Operator (+)&lt;/li&gt;
+&lt;li&gt;对输入值没有把握，需要做防御式编程，使用  parseInt()&lt;/li&gt;
+&lt;li&gt;需要支持 BigInt， 优先考虑使用 Number() ；如果用 Double tilde (~~) Operator，需要注意 31 位问题。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;如果返回值要求浮点型：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;追求代码简洁和执行效率，对输入值有一定的把握（无需防御），优先选用 Unary Operator (+)&lt;/li&gt;
+&lt;li&gt;对输入值没有把握，需要做防御式编程，使用  parseFloat()&lt;/li&gt;
+&lt;li&gt;需要支持 BigInt，使用 parseFloat()&lt;/li&gt;
+&lt;/ul&gt;
+&lt;img src=&quot;https://ursb.me/api/rss-track?post=js-string-to-number&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2021，自渡向前</title><link>https://ursb.me/posts/summary-2021/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2021/</guid><description>2021年终总结：完成Flutter Kant开发并集成进QQ音乐，快速晋升T9答辩第一却陷入目标迷茫，反思多线程处理与焦虑情绪，记录多次技术分享与生活点滴。</description><pubDate>Sun, 30 Jan 2022 00:00:00 GMT</pubDate><content:encoded>2021年终总结：完成Flutter Kant开发并集成进QQ音乐，快速晋升T9答辩第一却陷入目标迷茫，反思多线程处理与焦虑情绪，记录多次技术分享与生活点滴。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2021&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>谈谈存在的价值与人生体验</title><link>https://ursb.me/posts/life/</link><guid isPermaLink="true">https://ursb.me/posts/life/</guid><description>从存在主义视角探讨人生意义与价值幻灭的命题，主张人生本无意义、需靠自我锚定赋予意义，并给出体验人生的六条实践建议，包括甘于平凡、拉长视野、多元包容与寻求联结。</description><pubDate>Sun, 11 Jul 2021 00:00:00 GMT</pubDate><content:encoded>从存在主义视角探讨人生意义与价值幻灭的命题，主张人生本无意义、需靠自我锚定赋予意义，并给出体验人生的六条实践建议，包括甘于平凡、拉长视野、多元包容与寻求联结。&lt;img src=&quot;https://ursb.me/api/rss-track?post=life&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 产物分析与减包方案</title><link>https://ursb.me/posts/flutter-reduce/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-reduce/</guid><description>围绕产物构成分析与减包方案两个主题，分别讲解 iOS 与 Android 两端 Flutter 应用瘦身的原理、哪些内容可以精简，以及被精简部分的还原方法。</description><pubDate>Sat, 01 May 2021 00:00:00 GMT</pubDate><content:encoded>围绕产物构成分析与减包方案两个主题，分别讲解 iOS 与 Android 两端 Flutter 应用瘦身的原理、哪些内容可以精简，以及被精简部分的还原方法。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-reduce&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Roam Research 最佳实践——知识管理与任务管理</title><link>https://ursb.me/posts/roam-research/</link><guid isPermaLink="true">https://ursb.me/posts/roam-research/</guid><description>分享作者使用 Roam Research 一年后摸索出的知识管理与任务管理方法，介绍 Page 与 Block 的双向链接机制、标签体系与阅读笔记技巧，以及每日任务复盘与长期计划管理实践。</description><pubDate>Sat, 03 Apr 2021 00:00:00 GMT</pubDate><content:encoded>分享作者使用 Roam Research 一年后摸索出的知识管理与任务管理方法，介绍 Page 与 Block 的双向链接机制、标签体系与阅读笔记技巧，以及每日任务复盘与长期计划管理实践。&lt;img src=&quot;https://ursb.me/api/rss-track?post=roam-research&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>如何有效沟通——从《齐物论》立场问题切入</title><link>https://ursb.me/posts/homogeneous/</link><guid isPermaLink="true">https://ursb.me/posts/homogeneous/</guid><description>从《齐物论》中的立场问题切入，借助推理阶梯模型分析沟通中态度与判断的形成机制，探讨达成有效沟通与共识的方法。</description><pubDate>Tue, 09 Mar 2021 00:00:00 GMT</pubDate><content:encoded>从《齐物论》中的立场问题切入，借助推理阶梯模型分析沟通中态度与判断的形成机制，探讨达成有效沟通与共识的方法。&lt;img src=&quot;https://ursb.me/api/rss-track?post=homogeneous&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 异常处理方案——灰度与降级</title><link>https://ursb.me/posts/flutter-downgrade/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-downgrade/</guid><description>梳理 Dart 异常、Framework 异常与 Engine 异常等 Flutter 异常的分类与捕获方式，介绍针对不同异常场景设计的灰度发布与降级容灾方案，用以提升线上应用的稳定性。</description><pubDate>Thu, 18 Feb 2021 00:00:00 GMT</pubDate><content:encoded>梳理 Dart 异常、Framework 异常与 Engine 异常等 Flutter 异常的分类与捕获方式，介绍针对不同异常场景设计的灰度发布与降级容灾方案，用以提升线上应用的稳定性。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-downgrade&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2020，追逐星火</title><link>https://ursb.me/posts/summary-2020/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2020/</guid><description>2020年终总结：疫情中工作从绿钻转岗直播并全年投入Flutter，总结沟通、思考、复盘等工作方法论，写下两万字长文剖析《光·遇》，学做饭并陪伴爱猫渡过意外。</description><pubDate>Sat, 06 Feb 2021 00:00:00 GMT</pubDate><content:encoded>2020年终总结：疫情中工作从绿钻转岗直播并全年投入Flutter，总结沟通、思考、复盘等工作方法论，写下两万字长文剖析《光·遇》，学做饭并陪伴爱猫渡过意外。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2020&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>《光·遇》之“禅”</title><link>https://ursb.me/posts/sky/</link><guid isPermaLink="true">https://ursb.me/posts/sky/</guid><description>从美学、心理学、解释学与存在主义四个视角，分析游戏《光·遇》的美术意象、核心玩法与禅意社交设计，探讨这类第九艺术游戏带来的情感体验与精神慰藉。</description><pubDate>Thu, 08 Oct 2020 00:00:00 GMT</pubDate><content:encoded>从美学、心理学、解释学与存在主义四个视角，分析游戏《光·遇》的美术意象、核心玩法与禅意社交设计，探讨这类第九艺术游戏带来的情感体验与精神慰藉。&lt;img src=&quot;https://ursb.me/api/rss-track?post=sky&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Flutter 核心原理与混合开发模式</title><link>https://ursb.me/posts/flutter-kant/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-kant/</guid><description>从 Flutter 的绘制原理与整体架构出发，对比三种主流跨端方案的实现思路，并系统梳理四种 Flutter 混合开发模式的原理与工程化探索经验。</description><pubDate>Tue, 30 Jun 2020 00:00:00 GMT</pubDate><content:encoded>从 Flutter 的绘制原理与整体架构出发，对比三种主流跨端方案的实现思路，并系统梳理四种 Flutter 混合开发模式的原理与工程化探索经验。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-kant&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Flutter 混合开发框架模式探索</title><link>https://ursb.me/posts/flutter-hybrid/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-hybrid/</guid><description>分析 Flutter 混合开发框架应具备的路由栈管理、生命周期通知等核心能力，并结合 Flutter Boost、Thrio、QFlutter 等方案探讨其架构设计。</description><pubDate>Sat, 18 Apr 2020 00:00:00 GMT</pubDate><content:encoded>分析 Flutter 混合开发框架应具备的路由栈管理、生命周期通知等核心能力，并结合 Flutter Boost、Thrio、QFlutter 等方案探讨其架构设计。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-hybrid&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>Flutter Boost 混合开发实践与源码解析</title><link>https://ursb.me/posts/flutter-boost-android/</link><guid isPermaLink="true">https://ursb.me/posts/flutter-boost-android/</guid><description>介绍闲鱼团队开源的 Flutter Boost 混合开发框架，解析其基于共享引擎实现的容器通信机制、页面生命周期管理与路由栈方案的源码原理。</description><pubDate>Sat, 07 Mar 2020 00:00:00 GMT</pubDate><content:encoded>介绍闲鱼团队开源的 Flutter Boost 混合开发框架，解析其基于共享引擎实现的容器通信机制、页面生命周期管理与路由栈方案的源码原理。&lt;img src=&quot;https://ursb.me/api/rss-track?post=flutter-boost-android&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>2019，走走停停</title><link>https://ursb.me/posts/summary-2019/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2019/</guid><description>2019年终总结：硕士论文完成并入职QQ音乐做产品开发与技术分享，「双生日记3.0」开发跳票，赴美参加WWDC，记录全年的游戏、影视、阅读与养猫日常。</description><pubDate>Thu, 09 Jan 2020 00:00:00 GMT</pubDate><content:encoded>2019年终总结：硕士论文完成并入职QQ音乐做产品开发与技术分享，「双生日记3.0」开发跳票，赴美参加WWDC，记录全年的游戏、影视、阅读与养猫日常。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2019&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>React Hooks 源码解析（4）：useEffect</title><link>https://ursb.me/posts/react-hooks-4/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-4/</guid><description>React Hooks 源码解析系列第四篇，剖析 useEffect 为何能取代生命周期方法处理副作用，讲解其用法与依赖数组机制，并结合 mountEffect、updateEffect 源码说明具体实现细节。</description><pubDate>Tue, 03 Dec 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第四篇，剖析 useEffect 为何能取代生命周期方法处理副作用，讲解其用法与依赖数组机制，并结合 mountEffect、updateEffect 源码说明具体实现细节。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-4&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（3）：useState</title><link>https://ursb.me/posts/react-hooks-3/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-3/</guid><description>React Hooks 源码解析系列第三篇，聚焦 useState 的用法、设计动机与调用规则，从零动手实现一个简化版 useState，再深入 React 源码逐行解读其真实运行原理与内部机制。</description><pubDate>Sat, 09 Nov 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第三篇，聚焦 useState 的用法、设计动机与调用规则，从零动手实现一个简化版 useState，再深入 React 源码逐行解读其真实运行原理与内部机制。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-3&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（2）: 组件逻辑复用与扩展</title><link>https://ursb.me/posts/react-hooks-2/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-2/</guid><description>React Hooks 源码解析系列第二篇，梳理 Mixins、类继承、高阶组件、Render Props 五种组件逻辑复用方案的优缺点，并用代码示例说明高阶组件的两种实现方式。</description><pubDate>Wed, 11 Sep 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第二篇，梳理 Mixins、类继承、高阶组件、Render Props 五种组件逻辑复用方案的优缺点，并用代码示例说明高阶组件的两种实现方式。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-2&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>React Hooks 源码解析（1）：类组件、函数组件、纯组件</title><link>https://ursb.me/posts/react-hooks-1/</link><guid isPermaLink="true">https://ursb.me/posts/react-hooks-1/</guid><description>React Hooks 源码解析系列第一篇，对比类组件、函数组件与纯组件在使用方式与性能表现上的差异，从 React 源码解读 Component、PureComponent 及其更新判定机制的实现原理。</description><pubDate>Tue, 03 Sep 2019 00:00:00 GMT</pubDate><content:encoded>React Hooks 源码解析系列第一篇，对比类组件、函数组件与纯组件在使用方式与性能表现上的差异，从 React 源码解读 Component、PureComponent 及其更新判定机制的实现原理。&lt;img src=&quot;https://ursb.me/api/rss-track?post=react-hooks-1&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>WWDC19 游记</title><link>https://ursb.me/posts/wwdc-19/</link><guid isPermaLink="true">https://ursb.me/posts/wwdc-19/</guid><description>记录作为 Scholar 亲赴美国参加 WWDC19 的旅行见闻，涵盖航班波折、圣何塞与硅谷见闻、结识编程启蒙老师与网红博主的经历，以及对成长、梦想与人生意义的感悟。</description><pubDate>Thu, 13 Jun 2019 00:00:00 GMT</pubDate><content:encoded>记录作为 Scholar 亲赴美国参加 WWDC19 的旅行见闻，涵盖航班波折、圣何塞与硅谷见闻、结识编程启蒙老师与网红博主的经历，以及对成长、梦想与人生意义的感悟。&lt;img src=&quot;https://ursb.me/api/rss-track?post=wwdc-19&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>双生日记开发经验分享</title><link>https://ursb.me/posts/2life-develop-experience/</link><guid isPermaLink="true">https://ursb.me/posts/2life-develop-experience/</guid><description>分享双生日记小程序从立项、设计、开发到维护的完整研发流程与团队协作方法，涵盖脑暴文档整理、设计工具选型、开发环境配置及问题跟踪等具体实践经验。</description><pubDate>Sat, 11 May 2019 00:00:00 GMT</pubDate><content:encoded>分享双生日记小程序从立项、设计、开发到维护的完整研发流程与团队协作方法，涵盖脑暴文档整理、设计工具选型、开发环境配置及问题跟踪等具体实践经验。&lt;img src=&quot;https://ursb.me/api/rss-track?post=2life-develop-experience&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | HPP 的攻击举例与防范</title><link>https://ursb.me/posts/hpp/</link><guid isPermaLink="true">https://ursb.me/posts/hpp/</guid><description>介绍 HTTP 参数污染（HPP）攻击的原理与常见的注入型漏洞利用手法，结合 HackerOne 社交分享按钮的真实漏洞案例，讲解相应的检测与防范措施。</description><pubDate>Wed, 10 Apr 2019 00:00:00 GMT</pubDate><content:encoded>介绍 HTTP 参数污染（HPP）攻击的原理与常见的注入型漏洞利用手法，结合 HackerOne 社交分享按钮的真实漏洞案例，讲解相应的检测与防范措施。&lt;img src=&quot;https://ursb.me/api/rss-track?post=hpp&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | XST 的攻击原理与防御</title><link>https://ursb.me/posts/xst/</link><guid isPermaLink="true">https://ursb.me/posts/xst/</guid><description>解析 XST 跨站追踪攻击的原理：通过 TRACE / TRACK 请求获取网站中 httpOnly Cookie 等敏感请求头信息，并介绍禁用 Trace 方法与浏览器层面拦截等前端防御手段。</description><pubDate>Tue, 09 Apr 2019 00:00:00 GMT</pubDate><content:encoded>解析 XST 跨站追踪攻击的原理：通过 TRACE / TRACK 请求获取网站中 httpOnly Cookie 等敏感请求头信息，并介绍禁用 Trace 方法与浏览器层面拦截等前端防御手段。&lt;img src=&quot;https://ursb.me/api/rss-track?post=xst&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | CSRF 的攻击手段与防范</title><link>https://ursb.me/posts/csrf/</link><guid isPermaLink="true">https://ursb.me/posts/csrf/</guid><description>系统讲解 CSRF 跨站请求伪造的攻击原理与 GET、POST、链接三种攻击类型，并对比同源检测、SameSite Cookie 与 Token 校验等前后端防御方案的适用场景与局限。</description><pubDate>Mon, 08 Apr 2019 00:00:00 GMT</pubDate><content:encoded>系统讲解 CSRF 跨站请求伪造的攻击原理与 GET、POST、链接三种攻击类型，并对比同源检测、SameSite Cookie 与 Token 校验等前后端防御方案的适用场景与局限。&lt;img src=&quot;https://ursb.me/api/rss-track?post=csrf&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>前端安全 | XSS 的攻击手段与防范</title><link>https://ursb.me/posts/xss/</link><guid isPermaLink="true">https://ursb.me/posts/xss/</guid><description>系统讲解反射型、存储型、DOM 型与 JSONP 型四类 XSS 跨站脚本攻击手段的原理与代码示例，并总结输入输出转义、CSP 安全头、HttpOnly Cookie 等前端安全防御方案。</description><pubDate>Sun, 07 Apr 2019 00:00:00 GMT</pubDate><content:encoded>系统讲解反射型、存储型、DOM 型与 JSONP 型四类 XSS 跨站脚本攻击手段的原理与代码示例，并总结输入输出转义、CSP 安全头、HttpOnly Cookie 等前端安全防御方案。&lt;img src=&quot;https://ursb.me/api/rss-track?post=xss&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>人工意识何以可能？</title><link>https://ursb.me/posts/ai-consciousness/</link><guid isPermaLink="true">https://ursb.me/posts/ai-consciousness/</guid><description>从《底特律：成为人类》等科幻作品切入，梳理身心二元论、行为主义、物理主义与功能主义等心灵哲学理论，结合中文屋实验探讨人工意识在理论上能否成立。</description><pubDate>Sat, 09 Mar 2019 00:00:00 GMT</pubDate><content:encoded>从《底特律：成为人类》等科幻作品切入，梳理身心二元论、行为主义、物理主义与功能主义等心灵哲学理论，结合中文屋实验探讨人工意识在理论上能否成立。&lt;img src=&quot;https://ursb.me/api/rss-track?post=ai-consciousness&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>文献阅读与论文写作的方法之己见</title><link>https://ursb.me/posts/how-write-essay/</link><guid isPermaLink="true">https://ursb.me/posts/how-write-essay/</guid><description>分享个人在文献阅读与论文写作方面的心得，将过程拆解为收集、阅读、学习、构建与写作五个阶段，供读者参考借鉴。</description><pubDate>Thu, 07 Feb 2019 00:00:00 GMT</pubDate><content:encoded>分享个人在文献阅读与论文写作方面的心得，将过程拆解为收集、阅读、学习、构建与写作五个阶段，供读者参考借鉴。&lt;img src=&quot;https://ursb.me/api/rss-track?post=how-write-essay&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>2018，沉淀初心</title><link>https://ursb.me/posts/summary-2018/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2018/</guid><description>2018年终总结：暑期实习拿下QQ音乐录用函并留任，专注哲学硕士论文写作，独立开发心理产品「双生日记」获全国奖项，同时经历分手与对未来的思考。</description><pubDate>Sun, 03 Feb 2019 00:00:00 GMT</pubDate><content:encoded>2018年终总结：暑期实习拿下QQ音乐录用函并留任，专注哲学硕士论文写作，独立开发心理产品「双生日记」获全国奖项，同时经历分手与对未来的思考。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2018&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>「没有你，也很好。」</title><link>https://ursb.me/posts/wreak-it/</link><guid isPermaLink="true">https://ursb.me/posts/wreak-it/</guid><description>借观影《无敌破坏王 2》抒写对友情与成长的感悟，讲述拉尔夫与云妮从相互依赖到学会放手的故事，感叹真正的友谊无需时刻相伴，也能给予彼此持久的力量。</description><pubDate>Wed, 12 Dec 2018 00:00:00 GMT</pubDate><content:encoded>借观影《无敌破坏王 2》抒写对友情与成长的感悟，讲述拉尔夫与云妮从相互依赖到学会放手的故事，感叹真正的友谊无需时刻相伴，也能给予彼此持久的力量。&lt;img src=&quot;https://ursb.me/api/rss-track?post=wreak-it&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>essays</category></item><item><title>Web 模拟终端博客系统</title><link>https://ursb.me/posts/web-terminal/</link><guid isPermaLink="true">https://ursb.me/posts/web-terminal/</guid><description>介绍一个模拟Mac终端界面的Web博客系统，讲解如何用HTML、CSS与JavaScript实现命令输入与渲染逻辑，以及help、clear、ls等命令背后的前端交互与后端接口设计思路。</description><pubDate>Thu, 30 Aug 2018 00:00:00 GMT</pubDate><content:encoded>介绍一个模拟Mac终端界面的Web博客系统，讲解如何用HTML、CSS与JavaScript实现命令输入与渲染逻辑，以及help、clear、ls等命令背后的前端交互与后端接口设计思路。&lt;img src=&quot;https://ursb.me/api/rss-track?post=web-terminal&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>在线学习资源智慧推送系统研究</title><link>https://ursb.me/posts/learning-system/</link><guid isPermaLink="true">https://ursb.me/posts/learning-system/</guid><description>该论文研究如何构建网络学习空间下的智慧学习资源推送系统，涵盖数据存储、学习者建模、知识建模与推送算法设计，并整合 Dijkstra、UserCF、ItemCF、CAS 等算法实现自适应推荐。</description><pubDate>Fri, 02 Jun 2017 00:00:00 GMT</pubDate><content:encoded>该论文研究如何构建网络学习空间下的智慧学习资源推送系统，涵盖数据存储、学习者建模、知识建模与推送算法设计，并整合 Dijkstra、UserCF、ItemCF、CAS 等算法实现自适应推荐。&lt;img src=&quot;https://ursb.me/api/rss-track?post=learning-system&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>再见了，我的大学</title><link>https://ursb.me/posts/summary-2017/</link><guid isPermaLink="true">https://ursb.me/posts/summary-2017/</guid><description>回顾在广州大学的四年：从沉迷游戏到转向技术开发，经历血气胸重病与考研波折，从计算机转考哲学，最终考入中山大学哲学系，告别校园与相遇的人们。</description><pubDate>Sun, 16 Apr 2017 00:00:00 GMT</pubDate><content:encoded>回顾在广州大学的四年：从沉迷游戏到转向技术开发，经历血气胸重病与考研波折，从计算机转考哲学，最终考入中山大学哲学系，告别校园与相遇的人们。&lt;img src=&quot;https://ursb.me/api/rss-track?post=summary-2017&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>annually</category></item><item><title>6 万部豆瓣电影数据分析</title><link>https://ursb.me/posts/douban-movie-analysis/</link><guid isPermaLink="true">https://ursb.me/posts/douban-movie-analysis/</guid><description>基于抓取的 6 万余部豆瓣电影数据，对比中国电影与其他国家和地区电影的评分分布，分析豆瓣评分是否存在「信用危机」争议中所说的失真问题。</description><pubDate>Mon, 16 Jan 2017 00:00:00 GMT</pubDate><content:encoded>基于抓取的 6 万余部豆瓣电影数据，对比中国电影与其他国家和地区电影的评分分布，分析豆瓣评分是否存在「信用危机」争议中所说的失真问题。&lt;img src=&quot;https://ursb.me/api/rss-track?post=douban-movie-analysis&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item><item><title>B 站 2000 万用户分析</title><link>https://ursb.me/posts/bilibili-user/</link><guid isPermaLink="true">https://ursb.me/posts/bilibili-user/</guid><description>作者抓取并分析了 B 站全部 2000 万注册用户的数据，从性别、年龄、地区与注册时间等维度呈现平台早期用户画像，发现男女比例接近、用户以九零后学生群体为主。</description><pubDate>Tue, 23 Feb 2016 00:00:00 GMT</pubDate><content:encoded>作者抓取并分析了 B 站全部 2000 万注册用户的数据，从性别、年龄、地区与注册时间等维度呈现平台早期用户画像，发现男女比例接近、用户以九零后学生群体为主。&lt;img src=&quot;https://ursb.me/api/rss-track?post=bilibili-user&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;</content:encoded><category>tech</category></item></channel></rss>
