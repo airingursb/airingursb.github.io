@@ -635,15 +635,16 @@
 - [ ] Evaluate: pill never shows at ≥1101px (posts) / ≥961px (notes), and pages with fewer than 3 headings (e.g. `/notes/chromium-renderer/`) get no pill.
 - [ ] Screenshot: light/dark mode, 375px; pill does not overlap the theme switcher (it fades away after the first screen) and causes no horizontal overflow.
 
-## Notes — Field Notes (`/notes/`, `/en/notes/`, `/notes/<slug>/`)
+## Notes (`/notes/`, `/en/notes/`, `/notes/<slug>/`)
 
-> Index: `src/components/notes/NotesIndex.astro` (shared zh/en). Detail: `src/pages/{,en/}notes/[...slug].astro`. Tokens: `src/styles/field-notes.css`. Data: frontmatter `topic` / `cover` / `stations`, helpers in `src/lib/field-notes.ts`.
+> Index: `src/components/notes/NotesIndex.astro` (shared zh/en), a wall of painted plates. Every note needs a `cover` in `public/illustrations/notes/` (any ratio, no text in the picture). Detail: `src/pages/{,en/}notes/[...slug].astro` + `src/styles/field-notes.css` (paper look). Helpers in `src/lib/field-notes.ts`.
 
-- [ ] Screenshot (1440 + 390, light + dark): paper palette on both index and detail; site header, footer, comments and theme switcher use the same paper tokens; no horizontal overflow at 390px.
-- [ ] DOM: index shows the newest non-Playbook note as the featured card (with its `stations` route when set), the two Playbook pieces with cover images, then every other note in the grid; card summaries clamp at 3 lines.
-- [ ] Click: topic chips (全部 + 7 topics, counts from frontmatter `topic`) filter the grid, hide the featured/Playbook block and sync `?topic=`; search filters title + summary; `?tag=<tag>` (linked from note pages) filters by fine-grained tag and shows a removable `#tag ×` chip.
-- [ ] DOM: card / header titles of immersive notes reproduce the coloured spans of `/immersive/<slug>/` hero `<h1>` exactly (e.g. 一次 **dispatch** 的 **八重翻译**。, 一段内存的 **多重** 死亡**。**); notes without an immersive page have plain titles.
-- [ ] Mobile (≤640px): topics are one horizontally scrollable row (no wall of tags above the list).
+- [ ] Screenshot (1440 / 820 / 390, light + dark): title 思考的痕迹 / Traces of Thought, newest note full width, then rows of mixed-ratio plates with equal heights and straight edges; no plate cropped, no plain colour blocks, no horizontal overflow at 320–1440px.
+- [ ] DOM: every published note appears once and has a loaded plate (`tests/notes-index.test.mjs`); captions are title + subtitle, at most 2 lines of the latter.
+- [ ] Click: a topic narrows the wall, drops the full-width treatment and syncs `?topic=`; `?tag=<tag>` (linked from note pages) shows a removable `#tag ×`; an unknown tag shows the empty line.
+- [ ] Phone (≤640px): topics are one swipeable row; wide plates take a full row, upright and square ones pair up.
+- [ ] DOM: detail-page titles of immersive notes reproduce the coloured spans of `/immersive/<slug>/` hero `<h1>` exactly (e.g. 一次 **dispatch** 的 **八重翻译**。); notes without an immersive page have plain titles.
+- [ ] Detail: images in the body keep their proportions (e.g. `/notes/sea-type/` cover is 2:1 at 1440 and 375px).
 - [ ] Detail: no left "all notes" column; article column up to 760px with the TOC (+ inline-comment rail, stats) on the right; header = crumb · kicker · title · standfirst · AUTHOR/TOPIC/FORMAT; tags + up to 3 related-note cards at the end (`data-pagefind-ignore`).
 
 ## Light Mode Accent Colors

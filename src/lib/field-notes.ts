@@ -1,4 +1,4 @@
-// Shared data helpers for the "Field Notes" look of /notes (index + detail).
+// Shared data helpers for the notes pages (index + "Field Notes" detail).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -83,6 +83,12 @@ export function immersiveTitleParts(immersiveUrl: string | undefined): TitlePart
   }
   cache.set(immersiveUrl, parts);
   return parts;
+}
+
+/** "一次 TLS 握手的一生 —— TLS 1.3 协议全景" → headline + subtitle, for the cards on /notes. */
+export function splitTitle(title: string): { main: string; sub: string } {
+  const m = title.match(/^(.+?)\s*(?:—+|：|:\s)\s*(.+)$/);
+  return m ? { main: m[1], sub: m[2] } : { main: title, sub: '' };
 }
 
 export function titleParts(title: string, immersiveUrl: string | undefined, lang: 'zh' | 'en'): TitlePart[] {
