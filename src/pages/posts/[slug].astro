@@ -3,7 +3,6 @@ import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { buildTranslationMap } from '../../lib/i18n';
 import { makeExcerpt, getGitLastModified } from '../../lib/seo';
-import fs from 'node:fs';
 import { toEditorialNeighbor } from '../../components/editorial/editorial-neighbor';
 import { readingMinutes, relatedPosts as rankRelated, seriesIssue, toRelatedInput as asRelated } from '../../lib/post-meta';
 
@@ -46,15 +45,14 @@ export async function getStaticPaths() {
 const { post, prevPost, nextPost, relatedPosts, seriesInfo, hasEn } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await render(post);
 const hasMath = !!remarkPluginFrontmatter?.hasMath;
-const rawMd = fs.readFileSync(`./src/content/posts/${post.id}.md`, 'utf-8');
-const contentOnly = rawMd.replace(/^---[\s\S]*?---/, '');
+const contentOnly = post.body ?? '';
 const readingTime = readingMinutes(contentOnly);
 const hreflang = hasEn ? {
   zh: new URL(`/posts/${post.id}/`, Astro.site).href,
   en: new URL(`/en/posts/${post.id}/`, Astro.site).href,
 } : undefined;
 const description = post.data.description || makeExcerpt(contentOnly);
-const dateModified = getGitLastModified(`src/content/posts/${post.id}.md`);
+const dateModified = getGitLastModified(post.filePath ?? `src/content/posts/${post.id}.md`);
 ---
 
 <PostLayout

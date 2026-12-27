@@ -1,0 +1,326 @@
+---
+title: "From Kopi to Nguyễn: Designing Text for Southeast Asia's Internet"
+date: 2026-12-27
+tags: ["tech"]
+description: "I ordered a coffee in Singapore, then tried to localize the app that sells it."
+cover: "/illustrations/sea-type/cover.webp"
+---
+
+import Lab from '../../../components/posts/sea-type/Lab.tsx';
+
+How do you order a black coffee with no sugar in Singapore?
+
+Kopi? That comes with condensed milk. Kopi O? Black this time, but there's sugar in it…
+
+The answer is **Kopi O Kosong**.
+
+I moved from Shenzhen to Singapore last year, and wrote at length [in that month's issue](/en/posts/weekly-29/) about how much I'd agonized over leaving. Today I want to write about something smaller, so let me buy you a coffee first. The counter below starts with a standard Nanyang kopi. Change it however you like, then forget about it. We'll settle the bill at the end of the article.
+
+<Lab lang="en" name="Coffee" client:load caption="The default is a kopi with condensed milk and regular sugar. Try ordering an iced coffee with evaporated milk and no sugar, and see why “condensed milk + no sugar” is locked." />
+
+## The data model in a cup of kopi
+
+My favourite part of the kopi vocabulary is “less sweet”.
+
+Say you asked me to write an ordering app for a coffee shop. It looks easy: one enum for milk, one for sweetness, a boolean for hot or iced. Three independent fields, done. If the product manager wants “less sweet”, I slot one more value in between regular and none.
+
+Now somebody wants condensed milk, no sugar.
+
+How do you make that? Condensed milk is already sweet. When you ask for less sugar (Siew Dai) at a kopi stall, what the uncle actually does is spoon in less condensed milk, so the coffee gets less milky too. If you want the milk without the sugar, you have to switch to evaporated milk, which makes it a `Kopi C Kosong`. (The C is commonly said to come from Carnation, the brand of evaporated milk.)
+
+Two fields that were perfectly independent in the database turn out to be physically coupled in the cup. And this is already the simplified version, based on the [Singapore Tourism Board's ordering guide](https://www.visitsingapore.com/things-to-do/dining/local-food-and-drinks/order-coffee-like-a-local/). In a real kopitiam you can also ask for it stronger or weaker (Gao / Po), swap in tea (Teh), or have coffee and tea mixed together (Yuan Yang).
+
+A while ago I bookmarked Cuvii's interactive essay on [typography](https://cuvii.dev/notes/zh/typography/) (in Chinese) and spent far too long dragging things around in it. I'd been wanting to try writing that way, so this imaginary coffee shop is my excuse. Suppose we take its ordering app to Malaysia, Indonesia, the Philippines, Thailand and Vietnam. Along the way, let's watch what the words on the screen do to our design, our code and our business model.
+
+Unless I cite a source, the interfaces and conversations here are made up for demonstration. Every country in Southeast Asia speaks far more than one language, too. I've only picked the ones you're most likely to run into while building internet products.
+
+---
+
+## Text that won't fit: wider and taller
+
+The first thing to break in localization usually isn't the translation. You run out of room. Chinese packs a lot of meaning into each square character, and once you leave it behind, text grows sideways, grows up and down, and stops agreeing with you about where a line can break.
+
+### “Add to cart”, 2.3 times wider
+
+Anyone who has done frontend work has heard this one: “Can we just fix the width of this button?”
+
+We can.
+
+<Lab lang="en" name="Width" client:visible caption="A 120 px button with 16 px text, based on the Chinese label. The red line is the edge in the mockup. Switch to “Confirm cancellation”, then let the button wrap or fit its text." />
+
+Well, now we can't.
+
+The design started in Chinese. 加入购物车 is five characters, about 80 px at a 16 px font size. Add 12 px of padding on each side and you get 104 px, so a 120 px button looks generous. Then you take that same red line to Southeast Asia and it falls apart: Indonesian's *Tambahkan ke keranjang* is 2.3 times as wide as the Chinese, and Vietnamese is about 1.7 times.
+
+There's a pattern here: the shorter the text, the more wildly it expands. A W3C article on [text size in translation](https://www.w3.org/International/articles/article-text-size) quotes a table from IBM. Going from English into European languages, strings of up to 10 characters average 200–300% of their original length, while passages over 70 characters average only 130%. That table starts from English. Starting from Chinese is rougher still, since every character is a whole syllable. Buttons, tabs and badges of two to five characters almost always come back longer.
+
+Truncation makes it worse. Cut the tail off *Tambahkan ke keranjang* and the user sees `Tambahkan ke ...`, or “Add to …”. The object is gone. With a little cart icon next to it, people can guess. But try “Confirm cancellation” in the demo above. Cancel the order, cancel the refund, cancel the subscription: in Indonesian they all start the same way, and the part that differs is at the end. On a payment or refund screen, that means people can't tell what they're confirming before they tap.
+
+The engineering fix is unglamorous. Give buttons a `min-width`, never a fixed `width`, and let them wrap or lean on an icon when the screen is really narrow. More important, put long-language text like Indonesian or German into your components at design review, before anyone signs off. This matters most when there's a price next to the button. The label gets longer, the amount gets longer, and then they have to share a line. Hold that thought until checkout.
+
+### Growing upward: the four tiers of Thai
+
+So far we've only measured width. Now look at the height of these Thai letters.
+
+<Lab lang="en" name="Thai" client:visible caption="Top: the four tiers of Thai script. Bottom: “buyer's address” at 16 px with a 20 px line height. The red strokes are what overflow: hidden cuts off." />
+
+Chinese and Latin letters mostly stay inside one horizontal corridor. Thai is a stack with four tiers. Consonants sit on the baseline at tier 2, with lower vowels beneath them at tier 1. Upper vowels go on top at tier 3, and tone marks sit above everything at tier 4.
+
+On the left, ท gains an upper vowel to become ที, then a tone mark to become ที่. On the right, ผ grows a vowel underneath to become ผู, then a tone mark on top to become ผู้. If you don't read Thai, it may look like a stroke here and a hook there, no great loss if they get trimmed. But dropping a mark can change both the sound and the meaning, a bit like losing the tail of a Q and reading an O.
+
+So when does it get cut? Don't blame the button just yet. Put 16 px text in a 36 px button and there's plenty of slack, even for all four tiers. The danger is anywhere the line height hugs the font size: badges, tags, truncated product titles in a list, and the big campaign banner where somebody wrote `line-height: 1.2` out of habit.
+
+The demo above starts with 16 px text on a 20 px line. Chinese and English look fine in there, so nobody notices anything at review. Switch to Thai and the top of the tone marks gets shaved off, and with a slightly tighter line you can't make them out at all. On my machine the ink of these words is about 1.37 times the font size from top to bottom, and it sits high in the line box, so nothing is safe until the line height reaches roughly 1.46. Drag the slider to 36 px if you want to clear the button's name.
+
+Now turn off `overflow: hidden`. The line height hasn't moved, but the tone marks grow back. That's layout and paint being separate things in CSS (I walked through the trip from Layout to Paint in [an earlier post on Chromium's rendering pipeline](/en/posts/chromium-renderer/)). `line-height` only decides how much room the line box takes up, and the ink is free to paint outside it. What cuts the tone marks is a **tight line height** together with `overflow: hidden`. Either one alone does no harm. Unfortunately, the standard recipe for single-line truncation requires `overflow: hidden`.
+
+For Thai, then, 1.5 is a sensible line height to start from. For a badge that truly has no room to spare, drop in a word with tone marks (ที่อยู่ผู้ซื้อ from the demo will do) and look before you decide. Thai fonts vary a lot in height, so measure again whenever you change the font.
+
+### What's on top of Nguyễn, and the ransom note effect
+
+Vietnamese uses the Latin alphabet, which is exactly why it slips through testing. The team checks the UI in English, Latin letters look fine, and off it ships.
+
+<Lab lang="en" name="Vietnamese" client:visible caption="One half takes apart Vietnamese vowels and tones (watch a capital Ễ break through cap height). The other simulates a display font with no Vietnamese letters." />
+
+Take the Nguyễn in the title and zoom in on ễ. It starts as an `e`, puts on a hat to become `ê`, and then a tilde goes on top of the hat.
+
+Those two marks do completely different jobs. In the Vietnamese alphabet (Chữ Quốc ngữ), `e` and `ê` are two separate vowels, just like `a`, `ă`, `â` or `o`, `ô`, `ơ`. Only the tilde is one of the six tones. Switch to `o`, pick `ơ`, choose the last tone, and you get ợ, with a little horn on the right and a dot underneath. Set it all in capitals for a poster, button or headline (`MIỄN PHÍ`, “free of charge”) and both marks pile up on top of a capital letter. They go straight through cap height, and with tight leading they collide with the descenders on the line above.
+
+What you'll see more often than collisions is the other half of the demo: **font fallback**, which typographers like to call the ransom note effect.
+
+Plenty of handsome display fonts only cover Basic Latin and Latin-1. That's more than enough for English, French and German, but it leaves out the Unicode block called Latin Extended Additional, where nearly all of Vietnamese's doubly accented letters live. So the browser draws `N g u y` and `n` in your elegant serif, and drops to the system sans for the `ễ` in the middle. Weight, thickness and baseline all disagree, and the headline looks like it was cut out of several newspapers.
+
+If you enjoy fiddling with fonts as much as I do, go and read Donny Trương's [Vietnamese Typography](https://vietnamesetypography.com/alphabet/). When choosing a Latin font, people usually type `The quick brown fox` and admire the double-storey `a` and `g`. For a Southeast Asian product, type `Ấ Ễ ộ ợ đ Đ` as well. You'll know at a glance whether the font can handle Vietnamese.
+
+### Where did the spaces go?
+
+You've placed a delivery order, and the page tells you that you can track its status at any time. Here's that half-sentence, taken from [Grab Thailand's help page](https://help.grab.com/passenger/th-th/articles/360001018427/).
+
+<Lab lang="en" name="Breaks" client:visible caption="Drag the column width and watch which Thai words break-all slices in two (marked in red). The other box lets the browser break lines with its dictionary." />
+
+<figure class="sea-shot">
+  <img src="/illustrations/sea-type/grab-th-help.webp" width="1456" height="382" loading="lazy" alt="Grab Thailand help page. In the first Thai paragraph, spaces appear only between phrases" />
+  <figcaption>Grab Thailand's help centre, captured December 2026. The demo's half-sentence is in the first line of the paragraph, with a space on either side and none in between.</figcaption>
+</figure>
+
+**There isn't a single space in it.**
+
+Write English for long enough and “a word is whatever sits between two spaces” starts to feel like a law of nature. By that rule, the whole Thai string above counts as 1 word. The [W3C's Thai layout requirements](https://www.w3.org/TR/2024/DNOTE-thai-lreq-20240515/) spell it out: Thai uses spaces to separate phrases or sentences, much as English uses commas and full stops, and the words themselves run together.
+
+There are two easy ways to get hurt here.
+
+The first is `word-break: break-all`. Plenty of frontend developers add it globally so that long URLs won't burst out of a card. On a Thai page it does what you saw above: it ignores word boundaries and slices a whole word like `ติดตาม` down the middle. The fix is to delete it and leave long URLs to `overflow-wrap: break-word`. When the browser sees Thai, it looks the words up in a dictionary by itself.
+
+I used to think `lang="th"` was what triggered this. Then I set `lang` to `th`, `en` and `zh-CN` in Chrome, and all three broke in exactly the same places. You should still set `lang`, since screen readers and font selection depend on it. It just won't rescue you from `break-all`. Where there's no browser to break lines for you, as with Canvas or PDF export, use `Intl.Segmenter('th', { granularity: 'word' })` to find the word boundaries, then choose your own breaks.
+
+The second is truncating lists with `str.slice(0, 20) + '...'`. What looks like one Thai character is often several code points: ที่ looks like one, but its `.length` is 3. Cut by index and you may separate a consonant from the tone mark on its head. The tone disappears, and the pronunciation changes with it. For multi-line truncation, use CSS `-webkit-line-clamp` where you can, and don't count indices in JS.
+
+By the way, *miễn phí*, the Vietnamese for “free” that we met earlier, does have a space in it. But Vietnamese puts spaces between syllables, not strictly between words, so counting words with `text.split(' ').length` is wrong here too.
+
+---
+
+## Text you can't count: four rulers for length
+
+The coffee is ready, and the app asks for a pickup name. The product manager has added a perfectly ordinary limit to the field: 6 characters at most.
+
+Say my surname is Nguyễn. Count it: `N-g-u-y-ễ-n`, exactly 6. Now loosen the hat and the tilde we took apart earlier, and type it again.
+
+<Lab lang="en" name="Count" client:visible caption="It starts in NFD form. You can see 6 letters, but JS .length says 8, so the name is “too long”. Switch to NFC, or try the family emoji and watch the four numbers drift apart." />
+
+Same six letters to the eye, and the field turns red: 8 / 6.
+
+You can check this yourself in the browser console:
+
+```js
+const nfc = 'Nguyễn'
+const nfd = nfc.normalize('NFD')
+
+nfc.length                     // 6
+nfd.length                     // 8
+nfc === nfd                    // false  ← identical to you, different to the program
+nfc === nfd.normalize('NFC')   // true
+```
+
+What happened? In Unicode, a character with diacritics often has two legitimate spellings:
+
+- **NFC (composed)**: `ễ` is one precomposed code point, `U+1EC5`, so `Nguyễn` takes 6 code points.
+- **NFD (decomposed)**: `ễ` is split into a base letter `e` (`U+0065`), a hat `◌̂` (`U+0302`) and a tilde `◌̃` (`U+0303`). That's three code points, and the whole name grows to 8.
+
+Typing usually gives you NFC, but NFD has plenty of ways in. The old macOS file system, HFS+, decomposed filenames before saving them. Its successor, [APFS](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html), stores whichever form you hand it. Vietnamese copied out of a filename or a PDF may well be decomposed. If you don't normalize, a few things will happen to you:
+
+1. **Frontend and backend disagree**: the same name passes the frontend, which counts letters, and bounces off the backend, which counts bytes or UTF-16 units.
+2. **Duplicates get through**: `nfc === nfd` is `false`. If your database collation compares code points, a `UNIQUE` index will happily hold two identical-looking Nguyễns. Or you search the admin panel for `Nguyễn` and never find the order that was saved as NFD.
+3. **Four rulers, four answers**: click the family emoji `👨‍👩‍👧‍👦` in the demo above and you can see all of them at once.
+   - **UTF-8 bytes (25)**: what it costs on the wire and on disk. Don't assume `VARCHAR(n)` means bytes, though. In MySQL and PostgreSQL the n counts characters. Oracle is the one that counts bytes by default.
+   - **JS `.length` / UTF-16 code units (11)**: emoji sit outside the basic plane (`> U+FFFF`), so each face takes 2 code units, a surrogate pair. Add 3 zero-width joiners (`ZWJ`) and you get 11.
+   - **Unicode code points (7)**: `Array.from(str).length` counts code points, but still treats the 4 faces and 3 joiners separately.
+   - **Extended grapheme clusters (1)**: what [Unicode UAX #29](https://unicode.org/reports/tr29/) defines as a character the way a user perceives it, counted with `Intl.Segmenter(undefined, { granularity: 'grapheme' })`. This is the one that says “1”.
+
+So for international forms, I normalize to NFC once before anything is stored, set storage limits by whatever the database counts, and show users a limit counted in grapheme clusters. And if what the product manager really wants to know is whether the name fits in that button, please scroll back up a few screens. That was never a counting problem.
+
+### Strip the tones, and a Đ is left over
+
+The name is saved correctly. Next comes search. When someone at the counter types `dang`, they should find the customer named Đặng. This is the snippet everybody copies for removing diacritics:
+
+```js
+const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+strip('Nguyễn')  // 'Nguyen'
+strip('Đặng')    // 'Đang'  ← the tone is gone, the Đ is still here
+```
+
+`ặ` comes apart into an `a` and two combining marks, and you delete the marks. The bar through `Đ` isn't a combining mark, though. It was born a complete letter, so there's nothing to take apart, and you have to add `Đ → D` yourself. Đặng is a common surname in Vietnam. Miss this one rule and you'll have a group of customers nobody can ever find.
+
+It's just as easy to go too far. In 2018 the forum software Discourse got [a bug report](https://meta.discourse.org/t/do-not-strip-diacritics-for-search-in-vietnamese/96050): Vietnamese titles in its search results had lost all their marks. To make matching easier, the index stored a stripped version of the text, and the results page then displayed that version as if it were the original. Stripped text is for machines to compare. People should always see the real thing.
+
+### “Please enter your surname”
+
+We've been fretting over how long a name is. There's an assumption that comes before that: a name splits into a first name and a last name.
+
+Indonesia's first two presidents were called Sukarno and Suharto. One word each. Not a surname, not a nickname, the whole name. Indonesian ID documents [don't separate given names from surnames](https://culturalatlas.sbs.com.au/indonesian-culture/indonesian-culture-naming) either; a name is just one string. Make “Last name” a required field and these customers will either type their name twice or put in a full stop, and then receive an email that begins “Dear Mr .”.
+
+In 2022 Indonesia introduced a rule that newly registered names [must have at least two words](https://coconuts.co/jakarta/news/new-regulations-say-indonesians-must-have-at-least-2-names-and-they-cant-be-weird). The official in charge also said that if parents insist on one, there's nothing they can do. And the people registered before that aren't going to wake up with an extra word.
+
+So one “Full name” field is enough. If you want to greet people in a notification, ask separately what they'd like to be called. It's the same mistake as the coffee at the start. Two fields that look sensible in a table, and then you ask an actual person, and they don't have one of them.
+
+As for the pickup name, I've thought about it. Let's just give people a number.
+
+### Same code points, two readings
+
+My coffee shop has no plans to open in Myanmar yet, but you can't write about text in Southeast Asia and skip this part.
+
+The two spellings of `Nguyễn` weren't equal, but at least both were valid Unicode, and `normalize()` could reconcile them. Myanmar spent years with two incompatible encodings in use at the same time. One was standard Unicode. The other was called Zawgyi, and until 2019 it was the [most popular font on Burmese websites](https://en.wikipedia.org/wiki/Zawgyi_font). The two share one range of code points and disagree about what some of them mean.
+
+Here is the Burmese word for “coffee”:
+
+<Lab lang="en" name="Zawgyi" caption="One word in two encodings, each shown in two fonts. Orange marks the code points that differ. The glyphs come from Noto Sans Myanmar and Noto Sans Zawgyi and are drawn as outlines, so they don't depend on your fonts." />
+
+Unicode stores the sounds in order: consonant first, then vowel, even when the vowel is drawn to the left of the consonant. Zawgyi stores what the eye sees, left to right. The little hook near the end is even more trouble. Zawgyi uses `U+1039` for it, and in Unicode that code point means “tuck the next letter underneath this one”. Put the wrong font on the wrong encoding and a perfectly good cup of coffee falls to pieces.
+
+`normalize()` can't fix this one. Every code point the program sees is valid, and the range alone won't tell you which encoding you've got. According to [Facebook's engineering team](https://engineering.fb.com/2019/09/26/android/unicode-font-converter/), display was only part of the damage. Search and comparison went wrong too, and even the classifiers looking for hate speech tripped over Zawgyi content, which had to be converted to Unicode first.
+
+To work out which encoding a piece of text was in, they trained a model to guess. But which font does the user's phone have? I love how they solved this: quietly lay out a short string on the device, and **measure its width**. In one font the same three code points stack into a single character. In the other they sit side by side. Narrow means Unicode, wide means Zawgyi.
+
+After all the grief that width has given us, it finally gets to save the day. On 1 October 2019, Myanmar officially began its [switch to Unicode](https://globalvoices.org/2019/09/04/unified-under-one-font-system-as-myanmar-prepares-to-migrate-from-zawgyi-to-unicode/).
+
+---
+
+## Text you can't quite translate: cousins, pronouns and register
+
+Suppose you've sorted out glyphs, widths and encodings. If localization still means “upload the spreadsheet to the translation platform and wait for 100%”, the app will feel off everywhere it goes. Words on a screen carry history, relationships and habits with them.
+
+### Malay and Indonesian: can they share one translation?
+
+Business is good in Singapore, so we're expanding: first across the Causeway to Johor Bahru in Malaysia, then by ferry to Bintan in Indonesia. I wrote about visiting both places in October last year in [Weekly #33](/en/posts/weekly-33/). Now it's the coffee shop's turn to travel.
+
+Every team new to Southeast Asia asks the same money-saving question. Malay and Indonesian come from the same root, and speakers can mostly understand each other. Can we maintain just one translation?
+
+<Lab lang="en" name="Compare" client:visible caption="Switch between “Same” and “Split”. The everyday words overlap a lot. Then e-commerce and the internet arrive, and the family goes its separate ways." />
+
+Going by order (*Pesanan*), cancel (*Batal*) and address (*Alamat*), it does look like a saving. Then you run a free delivery promotion.
+
+I went and looked at Grab's real pages. The [Malaysian one](https://www.grab.com/my/ms/2w-grabbenefits-ganjaran-peringkat-platinum-yang-baru/) says *penghantaran GrabFood percuma*. The [Indonesian one](https://www.grab.com/id/food-blog/cara-memilih-rumah-makan-enak-dan-terjangkau-lewat-grabfood/) just says **gratis ongkir**. *Ongkir* is a classic Indonesian mash-up, with a piece from each half of *ongkos kirim* (shipping cost) squeezed together. There we were, worrying that Indonesian wouldn't fit in a button, and for the words they use most, Indonesians had already done the shrinking themselves.
+
+Refunds are the same story. The [Malay help page](https://help.grab.com/merchant/ms-my/4415856811417) says *bayaran balik*, and the [Indonesian one](https://help.grab.com/merchant/id-id/20000166-Kendala-laporan) says *pengembalian dana*. (Take a moment to picture that one in a 120 px button.)
+
+Why would two languages that get along so well in conversation part ways online? They make new words differently. Malaysian Malay, through colonial history and its official language standards, tends to translate or borrow from English: *troli* is from “trolley”, and *muat turun*, “download”, is literally “load down”. Indonesian took some words from Dutch (*gratis*, free) and others from Javanese. *Unduh*, “download”, originally meant picking fruit from a tree, and *unggah* means upload. On top of that, Indonesians really do love an abbreviation.
+
+Serving Malay to Indonesian users is like giving Americans an app that says “trolley”, “postcode” and “top up your mobile”. They'll understand it. But every screen reminds them that this app came from somewhere else and didn't bother to unpack.
+
+### Who is “we”? A key without context will be mistranslated
+
+“We will refund your money.”
+
+If you had to translate that into Indonesian or Malay, which word would you expect to go wrong?
+
+<Lab lang="en" name="Pronouns" caption="The dashed circle shows who “we” includes. Same two sentences, one word swapped, and the meaning flips." />
+
+It's “**we**”.
+
+Indonesian (see the [Kemendikdasmen thesaurus](https://tesaurus.kemendikdasmen.go.id/tematis/lema/kita)) and Malay (see [PRPM](https://prpm.dbp.gov.my/Cari1?d=175768&keyword=kami+dan+kita)) both have two words for “we”. Linguists call this clusivity:
+
+- **Kami (exclusive)**: the speaker's side, not including the person being spoken to.
+- **Kita (inclusive)**: the listener is in it too, as in “you and I”.
+
+What if you pick the wrong one? Customer support assures you that “you and I will refund your money”. Sorry, I have to chip in for my own refund? It goes wrong the other way as well. A campaign that means “let's cut plastic waste together” comes out with *kami*, and now the company is cutting plastic by itself and you're not invited.
+
+This runs straight into a classic frontend anti-pattern: being too DRY with translation keys. A diligent programmer breaks the copy into pieces, extracts a `common.we` for the whole site, or builds sentences with `t('common.we') + t('refund.action')`. Today the campaign team files a ticket saying `common.we` is mistranslated. You fix it and ship. Tomorrow the refunds team shows up with a ticket of their own.
+
+The smallest thing you can translate is a complete sentence, never a word on its own. If I could leave translators just one thing, it would be a screenshot beside every key, with a note underneath: who is saying this, and to whom.
+
+### Half translated? Taglish and the words on the button
+
+GCash, the e-wallet that seemingly everyone in the Philippines uses, has a [help page on sending money to another account](https://help.gcash.com/hc/fil/articles/360017566614-Paano-mag-send-money-sa-ibang-GCash-account). Its title is *Paano mag-send money sa ibang GCash account*. Scroll down and step 4 is the sentence below.
+
+<Lab lang="en" name="Taglish" caption="The first line is the original from the help page, with Filipino prefixes welded onto English verbs. The two lines below are my own versions for comparison, not live copy." />
+
+<figure class="sea-shot">
+  <img src="/illustrations/sea-type/gcash-help.webp" width="1432" height="716" loading="lazy" alt="GCash's Filipino help page on sending money, with English button names such as Send, Express Send and Next in the steps" />
+  <figcaption>GCash's Filipino help page, captured December 2026. In all five steps, button names stay in English, in bold.</figcaption>
+</figure>
+
+Run this through a rigid localization check, the kind that scans for leftover English, and it lights up red. Four words untranslated!
+
+Look at how the words are built, though. `review` and `tick` each have the Filipino object-focus prefix **`i-`** attached, and the `send` in the title carries the actor-focus prefix **`mag-`**. The English stems have been taken into Filipino grammar and put to work. This natural weave of Tagalog and English is called **Taglish**. Nobody got lazy halfway through. It's how a lot of people in Philippine cities actually talk online, with the least effort. Translate it by the dictionary into formal Tagalog (*Suriin ang mga detalye...*) and it sounds stiff and bookish.
+
+There's a practical reason as well: the words in the help text have to match the words on the button. People read help pages in order to follow along. If the blue button in the app says `Send` and the help page thoughtfully translates it, the reader goes back to the app and hunts around for a button that doesn't exist.
+
+It has just occurred to me that this article is called “From Kopi to Nguyễn”, so I'm hardly in a position to ask anyone to stick to one language…
+
+### Can.: one person, several languages at once
+
+Back to Singapore. For the same cup of coffee, you might get a pickup alert from the app, ask a friend to grab you one, or stand at the till wondering whether you can pay by card. The words on that one phone screen can have a completely different feel each time.
+
+<Lab lang="en" name="Local" client:visible caption="Three places where text appears. Turn off the “Can.” switch at checkout, then visit the pickup alert and the group chat to feel the register shift." />
+
+**Can** has been one of my favourite words since I moved to Singapore. A friend asks in the group chat, `Can help me dabao kopi?` (could you pick up a coffee for me?). You reply with a crisp `Can.`, and it's settled.
+
+Move that same `Can.` onto a payment page and the register is all wrong. Between friends there's trust and shared context, so one word covers “no problem”. A payment page is closer to a contract. Someone asking whether they can pay by card is really asking a string of questions. Visa or Mastercard? Is there a fee for foreign cards? What about PayNow? Answer that with `Can.` and nobody will dare tap the button.
+
+There's another detail hiding in the pickup alert: **Lau Pa Sat**. Search for 老巴刹 in a maps app in Singapore and it comes up instantly. According to the [Singaporean Mandarin Database](https://www.languagecouncils.sg/mandarin/ch/learning-resources/singaporean-mandarin-database/terms/lau-pa-sat), the name does come from the Hokkien for “old market”. Today it's a famous hawker centre in the financial district. Now imagine the map, the order alerts and the rider chat each being translated separately, and one of them producing a machine-made “Old Market”. I'd be standing there, phone in hand, with no idea where my coffee was.
+
+Underneath this is an assumption that's easy to miss when you build for other countries: one user, one system language. In multilingual places like Singapore and Malaysia, one person may well use a phone in English, open a menu in Chinese, look up a place with a Malay name, and then type `dabao` to ask a friend for a coffee. They never once opened the settings page to change language.
+
+---
+
+## Checkout: everything collides at 320 px
+
+We've come a long way, and every loose thread leads to the last step: paying.
+
+### How much, and what year?
+
+Put one amount and one date into six cities, and see how many ways they come out.
+
+<Lab lang="en" name="Formats" client:visible caption="Orange marks the thousands separator, blue the decimal mark, green the Thai Buddhist year. Try “1000”, or turn off decimals for the rupiah, and compare Kuala Lumpur with Jakarta." />
+
+For everyday work, adding thousands separators to an amount is a three-line regex you can find anywhere. In Southeast Asia that regex isn't enough:
+
+1. **The symbols swap roles**: in Singapore and Kuala Lumpur, commas mark thousands and a dot marks decimals (`RM 1,234.56`). In Jakarta it's the reverse (`Rp 1.234,56`). In Indonesia and Vietnam each unit is worth so little that everyday prices drop the decimals altogether. Click `1000` above, turn off the rupiah decimals, and you'll see `Rp 1.000`. If you're used to English formatting, a thousand rupiah looks very much like one.
+2. **The numbers get longer, as promised**: a coffee in Singapore is `$2.50`, just 5 characters. The same coffee is `Rp 18.000` in Jakarta and `35.000 ₫` in Ho Chi Minh City, so the price nearly doubles in length. Remember “the label gets longer, the amount gets longer”? Put a nine-character price next to the twenty-odd characters of `Konfirmasi pembayaran` at the bottom of a 320 px screen, and there's no room left.
+3. **543 years apart, and the coffee's still hot**: a coffee bought on 27 December 2026 is dated Buddhist Era 2569 on a bill in Bangkok (`27 ธันวาคม 2569`). The browser's `Intl.DateTimeFormat('th-TH')` switches to the Buddhist calendar on its own. But if your API or date picker confuses how a date is shown with how it's sent, and `2569` goes straight into a Gregorian database, your reports will gain a customer from five centuries in the future. And if the frontend has already added 543 and the backend kindly adds it again, it's the year 3112.
+
+The demo above uses nothing but the browser's own `Intl.NumberFormat` and `Intl.DateTimeFormat`, plus `formatToParts()` for the highlights. No libraries. The regional rules come from CLDR, which other people maintain so that you don't have to. There's only one boundary to remember: let `Intl` follow local habits on screen, and send and store plain numbers and ISO 8601 Gregorian dates everywhere else.
+
+### Paying for that coffee
+
+Last step. Let's fetch the coffee you ordered at the top of the page. Assume version one of our app only had its strings run through a translation platform. The layout, line heights, number formats and menu model were never touched.
+
+The phone below starts in the toughest spot, Jakarta at 320 px, next to a live localization checklist. Switch to Thailand to see the button text get cut, or tick off the fixes one by one and watch the order go from solid red to something you can use.
+
+<Lab lang="en" name="Checkout" client:visible caption="Start with Jakarta at 320 px, where a long amount meets a long button. Then try Thailand to see a 16 px line height cut into the Thai label. Tick the checklist to repair your order." />
+
+Once it's fixed, here are all the traps we've stepped in, marked on a single order:
+
+<Lab lang="en" name="Recap" caption="An imaginary order from the Bangkok branch. The numbers match sections of this article, and the links take you back." />
+
+I don't know whether you changed the recipe at the beginning. If you left it alone, you have a hot Kopi. If you took my suggestion and ordered an iced coffee with evaporated milk and no sugar, the screen now shows your **Kopi C Kosong Peng**.
+
+Before finishing, I turned off the fourth item on the checklist, “Keep the order's real name”, and looked again. After all that work, nothing was cut off, the lines broke in the right places, and the separators, currency and Buddhist year were all perfect. And all the order said was: Coffee × 1.
+
+So what happened to my evaporated milk, my no sugar and my ice?
+
+I used to look at the green `100%` on a translation platform and feel the job was more or less done. It took living somewhere with this many languages to see it differently: **text was never the last coat of paint on an interface. It's locked together with the layout, the character encoding, and the data model right at the bottom.**
+
+Next time you're signing off a product for Southeast Asia, you don't need an elaborate scorecard. Hand the phone to the person making the coffee, and see whether they can read the screen and make exactly the cup you ordered.
+
+<img src="/illustrations/sea-type/ending.webp" width="1200" height="800" loading="lazy" alt="Illustration: a customer holds a phone across the counter while the barista leans in to read it, an iced coffee half made beside them" />

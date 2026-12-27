@@ -4,6 +4,7 @@ import type { APIContext } from 'astro';
 import sanitizeHtml from 'sanitize-html';
 import MarkdownIt from 'markdown-it';
 import { makeExcerpt } from '../../lib/seo';
+import { mdxToFeedMarkdown } from '../../lib/mdx-feed';
 
 const md = new MarkdownIt();
 
@@ -25,7 +26,10 @@ export async function GET(context: APIContext) {
 
       let content: string;
       if (i < FULL_TEXT_COUNT && post.body) {
-        const html = sanitizeHtml(md.render(post.body), {
+        const body = post.filePath?.endsWith('.mdx')
+          ? mdxToFeedMarkdown(post.body, new URL(`/posts/${post.id}/`, context.site!).href, 'zh')
+          : post.body;
+        const html = sanitizeHtml(md.render(body), {
           allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
           allowedAttributes: {
             ...sanitizeHtml.defaults.allowedAttributes,
