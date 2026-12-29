@@ -1,6 +1,30 @@
 {
-  "total": 4492,
+  "total": 4495,
   "highlights": [
+    {
+      "id": 1087329800,
+      "text": "一切众生，从无始来，迷己为物，失于本心，为物所转，故于是中，观大观小。若能转物，则同如来。 —— 《楞严经",
+      "title": "2026 年度总结：三十而立 与 Y = X³",
+      "author": "Ludwig Wang",
+      "date": "2026.12.29",
+      "url": "https://read.readwise.io/read/01mb02v8hr33czrrbqg0q4p200"
+    },
+    {
+      "id": 1087240927,
+      "text": "!团队 Agent 工作区：我们如何让 150 个 Agent 每天在 41 台机器上执行 20,000+ 个跨设备任务\n我们整支团队的日常开发都跑在同一个 Monoid 工作区里：日常开发机、Linux 构建池、实体 Mac、云 GPU 和插着 USB 的测试手机——41 台机器加弹性沙箱，同时跑着 150 个 Coding Agent，每天完成 20,000+ 个跨设备构建、测试与发布任务。谁都可以在 Slack、飞书或客户端里丢一句话派活。  \n\n并且，这些对话、代码改动、终端输出和密钥，Monoid 云端一行也看不到。  \n\n下面讲为此做的五个决定。  \n## 一、把算力和模型配额当成统一资源来调度  \n\nCoding Agent 一多，最大的麻烦是资源全散着：各家模型的配额和并发散在各自面板里，能做苹果签名的 Mac 就那几台，重编译挤占开发机，踩过的坑只留在某个人的某次对话里。  \n\nMonoid 把「机器算力」和「模型额度」收进同一套实时资源调度里。在我们的工作区里，同事在 Slack 里说一句「出个全端测试包」，调度器按各台机器的实时负载和能力，把后端和 Android / Web 编译派给空闲的 Linux 沙箱、把 iOS 构建与签名落在办公室的实体 Mac，打完包直接把安装包和预览图发回群里。需要人工介入时，随时可以直接接管那台机器的远程终端、桌面或测试手机屏幕。  \n!Image   \n\n- 多模型厂商与配额调度。跑任务不怕突然被限流打断——某家厂商触发限流或配额用尽时，系统自动切到其他可用厂商或备用 API 渠道，带着完整上下文继续跑。Claude Code、Codex、Gemini 等 15 种 Coding Agent 跨机器接入团队配置的多家模型厂商，各渠道的余量、用量趋势和输出速度一屏看完，新任务按需求和可用配额自动分配，超出并发上限自动排队。  \n!Image   \n\n- 多台机器与设备统一调度。所有机器和外接设备共享同一张实时负载视图，重活自动避开忙机，需要特定环境的任务直接落到对应的机器上；临时借用外部机器时只开放任务执行，经主人同意才派活。遇到复杂环境，还可以通过插件系统自定义调度逻辑。  \n!Image   \n\n- 四层团队记忆自动共享。全团队规则、项目手册、单机环境和个人偏好全部写成 Markdown，机器之间几秒自动同步、冲突自动合并，私密文件只留在本地。新会话不用反复教构建和踩过的坑，团队成员的专长也能直接变成所有人可用的口令——比如我们把设计师 zanwei 的审美标准、动效手感和组件规范沉淀成共享技能，谁觉得界面不对劲，在对话里说一句「zanwei 一下」，Agent 就会按这套标准直接重做；架构、后端和性能经验也一样，一个人写完，几秒内全团队的 Agent 都能用上。  \n!Image   \n## 二、Monoid 云端看不到代码，就算被攻破也没事  \n\n一个人的工具不上云很容易。团队要在手机、电脑、Web、几十台机器和 Slack 之间协作，通常就得有一个什么都看得见的中心云端。我们没有这个中心。  \n\n你的对话记录、代码改动、终端输出、远程桌面和密钥，只保留在你自己的设备之间，全程端到端加密直连传输，Monoid 云端一行都看不到。接入的机器不需要公网 IP，也不用对外开放端口，Slack、飞书、Telegram 都由本机主动向外连，不用折腾 ngrok 或内网穿透。云端只保存最基本的登录账号和团队名录（支持自己部署）；网络环境不支持直连时，由独立中继转发密文，同样解不开内容，也支持自建。  \n\n光加密内容还不够，我们把 Monoid 云端本身也放进了零信任范围。如果云端被黑客攻破，攻击者虽然解不开密文，却可能想往工作区里偷偷加一台自己的机器，或者把已经离职的人放回来。在 Monoid 里，成员权限和设备名单必须由管理员亲手签名才能改动，每台设备都会独立核对：  \n\n- 谁能进工作区，云端说了不算。增删成员或机器必须由管理员签名，云端没有修改权限。  \n!Image   \n\n- 踢掉的人放不回来。每台设备都会记住自己见过的最新名单，云端拿历史旧名单来蒙混会被直接拒绝。  \n- 多人同时改权限也不会乱套。不看云端顺序，也不依赖本机时间，每台设备按同一套固定规则各自算出完全一致的结果（管理员优先、撤权优先于新增），不会出现一边认、一边不认的情况。  \n- 云端挂了照样干活。哪怕云端彻底宕机，已接入的设备依然能离线互认，继续 P2P 对话和执行任务。  \n!Image   \n## 三、为什么从语言到界面全自己写：Pion 和 Invar  \n\n要同时做好 Android、iOS、macOS、Windows、Linux 和 Web 六个平台，还要在每台机器上稳稳托管几十个 Agent，按常规做法不同端拼不同技术栈，同一套逻辑要写几遍，客户端又重又吃内存。  \n\n我们干脆把每台机器上的常驻服务、客户端核心、界面和调度器，统一写进了自研语言 Pion（pion.run）和自研界面框架 Invar（invar.style）。整个仓库超过 95% 的源码都是 Pion，只把密码学、P2P 网络和数据库绑定留给 Rust。  \n\n- 六端行为完全一致。手机、桌面、网页和机器服务跑同一套状态同步与验签逻辑，改一次全端同步——同一份 Pion 源码直接编译成本地程序和网页版本。  \n- 轻快、省内存，常驻不拖慢机器。挂几十个 Agent 会话依然流畅；千并发 HTTP 实测跑出 32.9 万 req/s（Go 的 2.1 倍）、P99 延迟 6.34 毫秒，内存仅 3 MB（Go 的 1/14），可执行文件只有 142 KB——不套浏览器壳，也不靠垃圾回收清内存。  \n- 高频刷终端日志依然顺滑跟手。在 Apple M5 Pro（2560×1600）实测中，1 万行虚拟列表滚动每帧 0.31 毫秒，2,000 个图形叠加 6 层实时液态玻璃每帧 0.03 毫秒（100% 稳跑 120fps），内存约 44 MB；编译到 Web 端的完整交互应用压缩后仅 1.34 MB——Invar 直接调用各平台原生 GPU，数据变哪块只重绘哪块，I/O 全部放在后台线程。  \n- 为 Coding Agent 量身打造，仓库越大优势越明显。多个 Agent 分支并行开发共享同一份全局缓存，源码目录零残留；Monoid 自身从改完代码到全端发版只要 3 分钟。在 220 个包、170 万行代码的官方生态仓（AFK-surf/pion-packages）实测中，全量冷编译只要 18.2 秒，改完代码全仓热编译 0.60 秒（单包仅 27 毫秒），全量检查热跑 0.54 秒——Pion 去掉了 LLVM，采用线性编译，代码量再大也不会拖慢。  \n## 四、随时升级，正在跑的任务不断  \n\n团队机器上常年挂着几十个长任务。如果每次升级都要重启机器上的 Monoid 服务，正在改代码的 Agent 会直接被打断，大家手机和电脑上的连接也会跟着断线重连。  \n\n在 Monoid 里，升级对人完全无感：客户端不会掉线，正在写代码的 Agent 不会中断，输出日志无缝接着刷。就算本地数据库偶尔卡死，系统也会自动原地恢复，不连累网络和正在跑的任务。  \n!Image   \n\n能做到这一点，是因为我们把每台机器上的 Monoid 进程拆成了彼此独立的几块：管网络连接的留在原地，跑 Agent 的独立托管，升级或恢复时只把中间管业务状态的那一层原地换掉。  \n!Image   \n## 五、不做虚假隔  \n\n有两条底线我们绝不妥协：  \n\n- 用真正的隔离，不在同一账号里做「纸面权限」。进了工作区就等于能操作里面的机器；在同一个系统用户下再套一层软件权限，拦不住任何一个会敲命令的 Agent。与其提供虚假的安全感，我们把边界直接落在工作区之间、一次性沙箱和端到端加密上。  \n- 你定好的调度规则绝对算数，绝不悄悄放宽。每台机器的负载上限、用途标签和使用限制严格生效。如果当前没有满足条件的机器，任务就明确排队或提示，绝不私自塞给不该用的机器。  \n\n三个项目全部采用 MIT 协议开源。1 台电脑 1 分钟就能跑起来，团队随时往上加机器。  \n\n- Monoid 官网 · GitHub  \n- Pion 官网 · GitHub  \n- Invar 官网 · GitHub",
+      "title": "Tweets From 3720",
+      "author": "@real3720 on Twitter",
+      "date": "2026.12.29",
+      "url": "https://x.com/real3720/status/2137171320094003424"
+    },
+    {
+      "id": 1086983865,
+      "text": "A unique mini-map for an open canvas  \n\n<video controls poster=\" src=\" type=\"application/x-mpegURL\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\">Your browser does not support the video tag.</video>",
+      "title": "Tweets from Taiyo Kimura",
+      "author": "@taiyo_ai_gakuse on Twitter",
+      "date": "",
+      "url": "https://x.com/taiyo_ai_gakuse/status/2137385119874957321"
+    },
     {
       "id": 1086627176,
       "text": "!这个时代：平庸的人有其平庸之恶\n在这个时代，平庸的人是有他们的平庸之恶的。  \n\n最近发生在身边的一些事情，加之这段时间在互联网上的所见所闻，让我开始反复思考一个问题。  \n\n为什么我们生活在有史以来获取知识最为便利的时代，却依然有如此多的人，对认识这个世界缺乏最基本的兴趣，对评价这个世界却有着近乎无穷的热情？  \n\n更令我感到困惑的是，当有人试图走出他们所熟悉的世界，去探索一些他们从未设想过的人生可能性时，他们中的一些人，竟会对此表现出一种莫名的敌意。  \n\n这也是我今天想写下这篇文章的原因。  \n\n我想谈谈平庸，以及在这个时代，平庸的人所具有的某种平庸之恶。  \n\n我们一起来看看我在抖音评论区看到的场景：  \n!Image   \n“花点钱能买到的东西，能跟真刀真枪杀出来的比吗？”  \n\n出于好奇，我翻了翻他与其他网友的对话。  \n\n在他看来，新加坡连一家像样的大公司都没有，大学的培养体系自然也好不到哪里去。加之申请制的选拔方式，实在让他难以理解，这样的学校究竟有什么底气碰瓷国内的985高校。  \n\n颇具戏剧性的是，在这条评论的正上方，赫然写着几个字。  \n\n「AI 解析」。  \n\n这或许是2026年最具有时代特色的一幅画面：一个人可以在短短几分钟内，了解到一所远在几千公里之外的大学的招生制度、科研实力、培养体系以及毕业生的就业去向。他甚至可以让AI解析帮助自己查阅那些曾经受限于语言、地域和信息渠道而难以获取的原始资料。  \n\n而他却选择花费远超这几分钟的时间，在评论区里捍卫一个自己从未认真考证过的观点。很匪夷所思对吧？  \n\n这让我想起了之前收藏的另一条帖子：  \nThis tweet cannot be loaded. View on X.   \n\n向自己的中学同学分享了利用不同充值渠道之间的价格差异，通过 AI 代充赚取利润的经历。得到的回应却是：  \n\n“直接充也是这个价，你觉得你又懂了。”😂  \n\n恰巧我自己也在做AI代充，一单的利润大概是一杯奶茶钱，谈不上什么了不起的商业成就，无非是多了解了一些渠道，多花了一些时间去探索和实践。  \n\n因此，当我看到这条帖子的时候，感触颇深，尤其是那句“你觉得你又懂了”。  \n\n我想，很多喜欢探索新事物、乐于向身边人分享自己所见所闻的年轻人，应该都对这句话有着某种程度上的熟悉。今天，我们就来完全解构这种现象。  \n# 一、平庸何以成为一种恶？  \n\n如果将前面那句话从中间截断，只留下「直接充也是这个价」，我倒觉得没什么：人与人之间存在信息差，对一件事物有不同的理解，再正常不过了。倘若两个人愿意坐下来花几分钟简单交流，或许双方都能够获得一些新的认识。  \n\n真正让我感兴趣的是后半句。  \n\n“你觉得你又懂了。”  \n\n尤其是那个「又」字，它让我感受到了一种微妙的敌意。仿佛一个人频繁地接触新事物，学习新知识，并且乐于将自己的发现分享给身边的人，久而久之，竟然也成了一件令人厌烦的事情。  \n\n在继续讨论这种现象之前，我想先谈谈我对平庸的理解。我将其化为三个层次：  \n\n```\n content missing\n```\n  \n\n第一种，能力上的平庸。  \n\n一个人出生在一个普通的家庭，拥有普通的智力、普通的外貌，接受了普通的教育，毕业后找到了一份普通的工作，拿着一份普通的薪水，在一个普通的城市里度过了自己平凡的一生。  \n\n我从来不认为这是一件值得羞耻的事情，人与人之间客观存在着天赋、家庭背景、社会资源乃至运气上的差异。我们无法选择自己的出身，也很难要求每一个人都拥有卓越的才能和世俗意义上的成就。  \n\n何况，一个人在充分了解了这个世界的丰富与复杂之后，依然愿意选择一份安稳的工作，陪伴自己的家人，经营一个幸福的小家庭，我甚至认为这是一种难能可贵的清醒。  \n\n因此我对这样的平庸抱有充分的尊重。  \n\n第二种，思想上的平庸。  \n\n这类人未必拥有平庸的智力，甚至恰恰相反，他们中的一些人拥有相当漂亮的学历、优异的考试成绩或是令人羡慕的职业。  \n\n但如果你与他们进行过一些稍微深入的交流，就会发现，他们对于这个世界的理解，几乎全部来自父母、老师、学校、社会主流舆论以及互联网算法长期为他们提供的现成答案。  \n\n他们很少主动检验这些答案的前提，也鲜有兴趣去了解自己所熟悉的生活秩序之外，究竟还存在着怎样的世界。  \n\n从小到大，他们所接受的教育告诉他们，年轻人应该努力学习，考上一个好大学，取得一个好学历，找到一份好工作，在合适的年龄结婚生子。  \n\n于是，他们便将这套由外部世界赋予自己的价值体系，当作了自己与生俱来的人生追求。  \n\n至于为什么要这样生活，自己是否真的喜欢这样的生活，是否还存在其他值得尝试的人生路径，这些问题，可能从来没有被他们认真地思考过。  \n一个人愿意花费十几年的时间，为一场又一场决定自己命运的考试做准备，却不愿意花上一个星期，去思考自己究竟想要怎样的人生。  \n\n这是我时常感到惋惜的一件事情。  \n\n而当这种思想上的懒惰发生在今天这个时代，AI时代，我认为它已经具有了某种值得批判的性质。因为在这个知识平权的时代，你探寻别的出路的途径触手可及。你完全可以将自己的所有想法与经历告诉最强大的AI，然后询问他的意见与选择。  \n\n姑且将思想上的平庸称为一种「小恶」。这里的恶，取其恶习之意。一个思想上平庸的人，完全可以在生活中表现得善良、热情、诚实，拥有良好的道德品质。  \n\n只是他在拥有相当充分的条件去认识世界、探索自身可能性的情况下，依然长期放任自己的思想停留在一个极其狭窄的范围内。  \n\n他所辜负的首先是他自己。  \n\n第三种，具有攻击性与传染性的平庸。  \n\n这是我认为最值得警惕，也最值得批判的一种平庸。  \n\n一个人安于现状，缺乏探索欲望，满足于自己已有的认知，所产生的后果大多由他自己承担。  \n\n但有些人并不满足于此。  \n\n他们还希望身边的人能够遵循同样的价值体系，接受同样的社会评价标准，走上一条与自己大致相同的人生道路。这也是中国社会与互联网一部分人的现状。  \n\n当你决定放弃考研，尝试创业的时候，他会觉得你不切实际。  \n\n当你决定申请海外硕士的时候，他会告诉你那不过是花钱买来的学历。  \n\n当你通过互联网赚到第一笔钱的时候，他会质疑这种赚钱方式究竟有多少技术含量。  \n\n甚至当你还没有取得任何实质性的成果，仅仅是表现出了对某个陌生领域的浓厚兴趣时，他就已经迫不及待地想要嘲讽你的热情。  \n\n“你又开始了。”  \n\n“研究这些东西有什么用？”  \n\n“你是不是觉得自己很牛b？”  \n\n我始终觉得，嫉妒一个已经取得成功的人，尚且是某种可以理解的人性弱点。  \n\n但一个年轻人尚未取得任何成就，仅仅因为他对这个世界保留着一些旺盛的好奇心，愿意去尝试一些身边人从未尝试过的事情，就要承受来自周围环境的冷嘲热讽。  \n\n这是一件相当可悲的事情。  \n\n尤其是在一个人的价值观尚未成熟、自我认同高度依赖周围环境的年纪，这些看似无关痛痒的言语，究竟扼杀了多少原本可以生长出来的可能性，我们恐怕永远也无从得知。  \n\n一个人可以甘于平庸，却不应该要求身边的人与他一同平庸。  \n\n如果说第二种平庸是对自身可能性的浪费，那么第三种平庸便已经开始侵蚀他人的可能性。  \n\n这就是我在本文中所着重讨论的「平庸之恶」。  \n\n说到这里，或许有人会提出一个疑问。  \n\n一个人由于自身成长环境、教育背景以及所处社会阶层的限制，未能形成足够开阔的视野，难道也是一件值得批判的事情吗？  \n\n倘若这个问题放在三十年前，我想我的回答会与今天有很大的不同。  \n\n这也是为什么我特意在文章的标题前面，加上了四个字。  \n# 这个时代。  \n# 二、当无知越来越容易被纠正  \n\n我们不妨做一个思想实验：假设有三个年龄相同、智力水平相近、家庭条件相似的年轻人，他们都出生在中国内陆的一个普通县城，分别在1990年、2010年和2026年迎来了自己的二十岁。  \n\n1990年：  \n\n对于这个年轻人而言，他认识世界的主要途径，大概是父母的言传身教、学校的课堂、当地能够订阅到的几份报刊，以及每天晚上电视机里有限的几个频道。  \n\n他对外部世界的想象，很大程度上取决于身边那些曾经走出去过的人。  \n\n或许是村里第一个考上大学的哥哥，或许是春节从沿海城市打工回来的亲戚，又或许是一位年轻时曾经在北京生活过的中学老师。  \n\n这些人所拥有的见识，在某种程度上决定了他所能想象的人生上限。  \n\n倘若这个年轻人认为，考上一所好大学，毕业后分配到一个好单位，端上一个铁饭碗，便是一个普通人所能获得的最好归宿，我完全能够理解。毕竟，对于一个甚至没有机会见过其他生活方式的人而言，要求他跳出自己所处的时代、地域和社会环境，独立构建一套关于世界的认识，实在是一种过于奢侈的要求。  \n\n在那个年代，一个人的出生地，往往在很大程度上决定了他能够接触到什么样的信息，认识什么样的人，进而想象什么样的未来。  \n\n2010年。  \n\n二十年过去了，互联网的普及开始逐渐瓦解这种由地理位置所构成的信息壁垒。  \n\n这个年轻人可以走进县城的网吧，打开百度，在天涯论坛、贴吧、知乎的前身式问答社区以及各类个人博客中，窥见一些与自己截然不同的人生。  \n\n他开始知道，原来有人大学毕业后选择出国深造，有人依靠经营一家淘宝店获得了远超当地平均工资的收入，有人可以坐在家里，通过互联网为地球另一端的客户提供服务。  \n\n一个从未离开过县城的年轻人，第一次有机会以如此低廉的成本，接触到大量超出自身生活经验的信息。  \n\n但这个时代依然存在着相当高的知识获取门槛。  \n\n你需要知道去哪里寻找信息，知道应该搜索什么关键词，需要具备一定的英语水平，才能阅读大量未经翻译的一手资料。面对搜索引擎返回的成千上万条结果，你还需要拥有足够的信息筛选能力、专业知识和判断力。  \n\n更重要的是，当你试图进入一个完全陌生的领域时，你甚至很难知道自己究竟有哪些东西是不知道的。  \n\n互联网将一座近乎无穷无尽的图书馆搬到了普通人的面前，至于应该走向哪一个书架，翻开哪一本书，从哪一页开始阅读，依然需要自己摸索。  \n\n2026年。  \n\n现在，让我们把目光投向第三个年轻人。  \n\n也就是正在阅读这篇文章的你我。  \n\n今天，一个拥有智能手机、能够正常接触先进人工智能的普通大学生，已经可以随时向一个具备广泛知识储备、能够理解自然语言、阅读多国语言资料，并且可以根据个人情况持续调整回答的强大 AI 提出问题。甚至连如何提出一个专业的问题，都可以向它请教。  \n\n我不知道各位有没有认真思考过，这究竟是一件多么不可思议的事情。  \n\n假设你是一名普通本科生，家庭经济条件一般，父母从未出过国，身边也没有任何留学经验可以参考。  \n\n你可以将自己的学校、专业、绩点、英语水平、家庭预算以及未来的职业规划告诉 AI，让它帮助你初步了解香港、新加坡、日本、欧洲等不同地区的研究生教育体系，比较申请难度、时间成本、经济成本以及就业前景。  \n\n你可以让它帮你阅读一份长达几十页的英文招生简章，解释其中每一项申请要求，寻找奖学金信息，甚至要求它站在反对你出国留学的立场上，寻找你目前规划中存在的漏洞。  \n\n最终，你可能依然会选择留在国内考研，也有可能做出其他选择，但此时的你，至少已经有机会在了解其他选项之后，重新审视自己原本的选择。  \n\n同样的事情，也发生在编程、科研、商业、经济学、哲学以及无数其他领域。  \n\n过去，当一个人突然产生某个想法，却发现自己缺乏实现这个想法所需要的专业知识时，这个想法很可能就此夭折了。而今天，从产生一个想法，到亲手做出一个能够运行的雏形，中间的距离正在急剧缩短。  \n\n我们这一代人所拥有的某些学习条件，或许是几十年前许多出身优渥的年轻人都难以想象的。  \n\n当然，我无意宣扬所谓的「AI 面前人人平等」。  \n\n一个出生在北京知识分子家庭的孩子，与一个出生在偏远农村、父母常年在外务工的孩子，即使拥有完全相同的 ChatGPT 会员，他们所拥有的教育资源、成长环境、社会关系、试错成本以及对世界的初始认识，依然可能存在着巨大的差距。  \n\n人工智能也会犯错，会产生幻觉，会迎合使用者已有的立场。一个人想要真正掌握某个领域的知识，依然需要阅读、实践、思考和验证。  \n\n但我们同样无法否认一个事实。  \n\n在过去几十年里，一个普通人纠正自身无知所需要付出的成本，已经发生了翻天覆地的变化。  \n\n而这恰恰引出了一个我认为非常值得讨论的问题。  \n\n随着获取知识的成本不断降低，一个人对于自身认知所应当承担的责任，是否也应该相应提高？  \n\n绝对应该。  \n\n回到文章开头那位评价新加坡国立大学的网友。  \n\n倘若在1990年，一个生活在内陆县城的年轻人告诉我，他认为国外的大学只要花钱就能上，我大概会将其归因于当时的信息闭塞以及有限的生活经验。  \n\n但在2026年，当一个人已经具备查阅相关资料的条件，却依然能够如此笃定地对自己知之甚少的事物作出评价，甚至在他人提出异议之后，依然拒绝花费几分钟去检验自己的判断时，我很难继续将这一切都归咎于他的成长环境。  \n\n因为此时，他的无知已经具有了一定程度的主观性。  \n\n再比如说：  \n“比特币的钱都没办法变现，银行一下就给你封了。”  \n\n这是一位长期从事 Crypto 交易的博主，分享了自己在国内社交媒体上经常看到的一类评论。类似的言论，我想稍微接触过 Crypto 的朋友应该都不陌生。  \n\n在一些人的认知中，整个加密货币行业似乎可以用几个简单的词汇加以概括，诈骗、赌博、洗钱、传销。至于比特币究竟解决了什么问题，区块链的运行机制是什么，稳定币为什么会存在，不同国家对于加密资产采取了怎样的监管政策，以及这个行业在过去十几年里究竟经历了怎样的发展，他们鲜有兴趣去了解。  \n\n当然，我完全能够理解一个人在充分了解加密货币的运行机制、市场风险以及监管环境之后，依然认为比特币缺乏投资价值，甚至对整个 Crypto 行业持有极其悲观的态度；但让我感到有趣的是，有些人对于一个自己从未认真了解过的行业，所表现出来的确信程度，甚至远远超过了那些已经在这个行业里摸爬滚打了数年的从业者。  \n\n而今天，即使你不愿意花一分钱购买任何加密资产，也完全可以利用 AI，从最基础的货币信用、分布式账本开始，逐步建立起对这一领域的初步认识，进而查阅不同国家监管机构发布的政策文件，了解相关争议究竟集中在哪里。  \n\n在这个过程中，你甚至不需要认同任何一位比特币的拥护者。  \n\n了解一件事物与认同一件事物，本来就是两件完全不同的事情。遗憾的是，很多人在决定不认同一件事物的同时，也一并放弃了了解它的兴趣。甚至在某些时候，他们会将自己对于某个领域的无知，当作这个领域本身毫无价值的依据。  \n\n\n\n我并不要求每一个人都了解新加坡的高等教育，也不认为一个人有义务对AI、区块链、Crypto、金融市场或者国际政治产生浓厚的兴趣，因为人的时间和精力毕竟有限。我们终其一生，在绝大多数领域都只能是外行。  \n\n但我始终认为，一个人至少应该拥有与自身知识储备相匹配的谦逊。  \n\n不了解一件事情的时候，大方地承认自己不了解。对一个观点存在疑惑的时候，主动寻找能够支持或者推翻它的证据。当自己过去深信不疑的某些东西被证明是错误的时候，愿意重新修正自己的认识。  \n\n这些在我看来，应该是一个接受过现代教育的人所具备的基本素养。  \n\n可惜的是，人工智能发展到今天，我们似乎依然没有解决一个比知识获取更加根本的问题。  \n\nAI 可以回答一个人几乎所有能够提出的问题，却很难让一个从未怀疑过自己的人，意识到他还有问题需要提出。  \n\n当一个人坚信海外的大学都是花钱就能上的时候，他为什么要去了解海外大学的招生制度？  \n\n当一个人坚信考研、考公是普通人唯一的出路时，他为什么要去了解其他行业的发展与机会？  \n\n当一个人坚信所有超出自己理解范围的收入都来源于投机取巧时，他为什么要去研究别人究竟是如何创造价值的？  \n\n在他自己的认知体系里，这些问题早就已经有了答案。  \n\n这或许是这个时代最令人感到遗憾的地方。  \n\n我们耗费了数十年的时间，发明了互联网，发展了搜索引擎，训练出了能够与人类进行深度交流的人工智能，一步一步拆除了阻碍普通人认识世界的外部壁垒。  \n\n到最后却发现，还有一道壁垒，始终牢牢地存在于人们自己的头脑之中。那便是一个人对自己已有认知的过度确信，以及对未知世界日渐消失的好奇心。  \n# 三、知道了，然后呢  \n\n写到这里，我又想起了身边的一件小事。  \n\n一位朋友，经常向我抱怨自己没钱，生活费不够花。  \n\n前段时间，我在 X 上分享了一条关于大学生如何通过对接家长与家教中介的需求，赚取信息费的帖子。想着或许能够帮到他，我便将这条帖子转发给了他，顺便分享了一些我自己知道的、适合大学生尝试的赚钱方式。当然路子非常多，AI 代充、家教、跑腿、实习、兼职等等。  \nThis tweet cannot be loaded. View on X.   \n\n我一直认为，大学阶段其实是一个非常适合培养赚钱能力的时期。  \n\n对于大多数已经由家庭承担了学费和基本生活开支的大学生而言，我们暂时没有房贷、车贷，没有赡养老人、抚养子女的经济压力，同时又拥有相对充裕的可自由支配时间。  \n\n一个成年人或许需要每个月赚两三万元，才能够明显改善自己的生活质量。而对于一个每月生活费只有一两千元的大学生而言，每个月额外赚取2000元，就足以让自己的可支配收入翻上一倍，甚至在一定程度上实现大学阶段的「财富自由」。  \n\n更重要的是，我们拥有相对低廉的试错成本。  \n\n哪怕你花费了一个月的时间尝试某种商业模式，最终一分钱都没有赚到，你依然可以回到图书馆，准备下个月的期末考试。  \n\n因此，我当时相当乐观地认为，在了解了这些渠道之后，他多多少少会选择其中一两个去尝试一下。即使最终没有取得什么成果，至少也能够从中积累一些经验。  \n\n但直到今天，他依然没有采取任何行动。唯一没有发生变化的，是他每天雷打不动地向我抱怨自己没钱。这件事情让我困惑了很久。  \n\n过去，我一直认为，人与人之间之所以会产生如此巨大的收入差距，其中一个非常重要的原因便是信息差。  \n\n有人比你更早接触到了某项新兴技术，有人比你更早发现了某个尚未被满足的市场需求，有人恰巧拥有你所不知道的资源和渠道，于是他们从中获得了相应的回报。  \n\n可当我亲手将这些信息分享给他的时候，至少在这个具体的问题上，我们之间的信息差已经大大缩小了。  \n\n然而，除此之外，似乎什么都没有发生。  \n\n这让我开始重新审视一个过去曾被我视为理所当然的命题。  \n\n一个人对现状的不满，究竟能够在多大程度上转化为他改变现状的动力？  \n\n我们似乎很容易高估自己对某些事物的渴望。  \n\n几乎每个人都希望自己拥有更多的财富、更健康的身体、更渊博的知识、更自由的生活。倘若这些东西明天早上便能够凭空出现在自己的面前，我想没有几个人会拒绝；但当我们需要为此付出一些切实的代价时，",
@@ -132,7 +156,7 @@
     {
       "id": 1086192424,
       "text": "This is the best UI for navigating a canvas  \n\n<video controls poster=\" src=\" type=\"application/x-mpegURL\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\"><source src=\" type=\"video/mp4\">Your browser does not support the video tag.</video>",
-      "title": "Tweets From Taiyo | AIで遊ぶ大学生",
+      "title": "Tweets from Taiyo Kimura",
       "author": "@taiyo_ai_gakuse on Twitter",
       "date": "",
       "url": "https://x.com/taiyo_ai_gakuse/status/2136459187718865387"
@@ -778,828 +802,644 @@
       "url": "https://x.com/capcutapp/status/2114062937094823955"
     },
     {
-      "id": 1066324750,
-      "text": "至高の Grok Bot 10選\n\n「個人的にこれは絶対入れたほうが良い！」というものを厳選しました\n\n定期的に更新はしていきます！\n\n1. dr eggbot by @poteto\n質問に答えるだけで、やることを1つにしぼった質の高い Grok Bot を設計して作ってくれます",
-      "title": "Tweets from kaito",
-      "author": "@cu30rry_ on Twitter",
-      "date": "",
-      "url": "https://x.com/cu30rry_/status/2113591766184317130"
-    },
-    {
-      "id": 1065040689,
-      "text": "Pi Durable 出了个 Apple Bots，一周进度有点猛🔥\n\nMacStories 的 Viticci 把 Pi Durable 大部分移植成了 Swift ，直接从底层就切换成了支持 iOS 开发的那个，跟原生的苹果使用起来简直爽歪歪\n\n现在放出来的成果：\n\n1、接了 20 多个 Apple 框架 能放歌 能调 Shazam\n\n2、后台语音 可选 GPT-Live 或 Grok \n\n!\n\n!",
-      "title": "Tweets From 小墨同学",
-      "author": "@xiaomovps on Twitter",
-      "date": "",
-      "url": "https://x.com/xiaomovps/status/2111778390336544988"
-    },
-    {
-      "id": 1064714418,
-      "text": "怎么才能更信任你的 Agent 的工作呢？\n\nGrok Bot 团队 @poteto 提出了一套如何信任 AI Agent 工作成果的四层“倒金字塔”框架。她认为，与其花精力“管教” Agent，不如花精力改造代码库本身！\n\n# 四层倒金字塔 (精力投入从上到下递减)\n\n第一层：代码库改进 (投入最多)  \n\n!",
-      "title": "Tweets From Meng Shao",
-      "author": "@shao__meng on Twitter",
-      "date": "",
-      "url": "https://x.com/shao__meng/status/2111261981735067819"
-    },
-    {
-      "id": 1059829795,
-      "text": "Pi  可以看到到底是谁在吃你的上下文？🔥\n\n最近发现一个挺有意思的插件：pi-context-view\n\n装完之后就可以看到你的对话里面，到底是哪些东西占用了你的上下文，在查找 skill 和 MCP 或者工具的时候非常有用，删除一些不必要的工具或者提示词\n\n1、System Prompt 到底占多少\n\nPi 本身的 Prompt",
-      "title": "Tweets From 小墨同学",
-      "author": "@xiaomovps on Twitter",
-      "date": "",
-      "url": "https://x.com/xiaomovps/status/2105613404933394455"
-    },
-    {
-      "id": 1059811831,
-      "text": "Claude Opus 5.5 isn't just for chatting.\n\nBuilders are using it to run teams of AI agents, write content, review and make real money.\n\nHere's how to build your first team from scratch.",
-      "title": "Tweets From Khairallah AL-Awady",
-      "author": "@eng_khairallah1 on Twitter",
-      "date": "",
-      "url": "https://x.com/eng_khairallah1/status/2104868464770863565"
-    },
-    {
-      "id": 1059811830,
-      "text": "Pi 配上 Subagent，有点 Multi-Agent 的味道了🔥\n\n推荐一个最近在玩的插件：jopqior/pi-subagents\n\n可以直接在 Pi 里面拉起多个独立的 Subagent，而且不是再开几个 CLI 子进程，是直接跑在 Pi 自己的 Runtime 里面\n\n1、每个 Subagent 都是独立的\n\n可以有自己的 Model、Thinking、Tools、System Prompt",
-      "title": "Tweets From 小墨同学",
-      "author": "@xiaomovps on Twitter",
-      "date": "",
-      "url": "https://x.com/xiaomovps/status/2105315947334742074"
-    },
-    {
-      "id": 1059811829,
-      "text": "The problem with all of these AI personal assistant things is that people don’t actually want to do stuff. \n\nYou fucking get that right? Do you understand that?\n\nJust like AI tools in the workforce, AI assistants don’t actually abstract decisions for you, they let you accelerate",
-      "title": "Tweets From Staysaasy",
-      "author": "@staysaasy on Twitter",
-      "date": "",
-      "url": "https://x.com/staysaasy/status/2101692598674993592"
-    },
-    {
-      "id": 1059811828,
-      "text": "The World is Changing: AI For Creativity\n\nBy Jeffrey Katzenberg\n\nA few months ago, I sat in my office in Silicon Valley and watched as a tech founder showed me something extraordinary. On the screen was a fully realized, beautifully lit, well-composed animated scene. It was",
-      "title": "Tweets From JK",
-      "author": "@jeffreykWNDR on Twitter",
-      "date": "",
-      "url": "https://x.com/jeffreykWNDR/status/2102774995315245469"
-    },
-    {
-      "id": 1059716543,
-      "text": "Pi 0.87.0 发布，Context 和 Session History 分家了🔥\n\n如果说 0.86 主要解决缓存和动态 Context，那 0.87 更像是在解决一个问题：\n\nAgent 保存了什么，和模型这一轮看到什么，不应该是同一件事。\n\n1、Session 历史可以保留，但不一定继续给模型看\n\n这次新增了 ContextEditEntry。  \n\n!",
-      "title": "Tweets From 小墨同学",
-      "author": "@xiaomovps on Twitter",
-      "date": "",
-      "url": "https://x.com/xiaomovps/status/2102225203023741438"
-    },
-    {
-      "id": 1059206636,
-      "text": "",
-      "title": "Tweets From Hanako",
-      "author": "@hanakoxbt on Twitter",
-      "date": "",
-      "url": "https://x.com/hanakoxbt/status/2101709924828934222"
-    },
-    {
-      "id": 1059206635,
-      "text": "Claude Code tip: once Opus 5.5 is your main model, stop leaving Fable 5.1 sitting idle\n\nput it on call with /advisor\n\nrun /advisor fable\n\nOpus 5.5 keeps writing the code\nFable 5.1 reads the full session, every tool call included, and only speaks up at three points:\n\n→ before a",
-      "title": "Tweets From Delost",
-      "author": "@thedelost on Twitter",
-      "date": "",
-      "url": "https://x.com/thedelost/status/2104677530825634273"
-    },
-    {
-      "id": 1059206634,
-      "text": "Jev is the \"Internet\" moment for the AI industry\n\nIt tells your agents and LLMs what to do next, in milliseconds and at almost zero cost\n\nIf you set it up correctly, you will have the AI engineer’s stack for 2028\n\nIn this article, I show you how",
-      "title": "Tweets From Codila",
-      "author": "@0xCodila on Twitter",
-      "date": "",
-      "url": "https://x.com/0xCodila/status/2100984487802708306"
-    },
-    {
-      "id": 1059206633,
-      "text": "Opus 5.5 + GrokBot + Jev... I can't believe that I build it\n\nI packed the best of AI into ONE agent - now 99% of people’s AI agents look dumb, slow, and expensive\n\nTry here (free): \n\nprompt → GrokBot → Jev chooses LLM → Claude / GPT working on GrokBot's",
-      "title": "Tweets From Codila",
-      "author": "@0xCodila on Twitter",
-      "date": "",
-      "url": "https://x.com/0xCodila/status/2104634929518641487"
-    },
-    {
-      "id": 1058477779,
-      "text": "",
-      "title": "Tweets From Lemomo",
-      "author": "@lemomo_ai on Twitter",
-      "date": "",
-      "url": "https://x.com/lemomo_ai/status/2103823847632060854"
-    },
-    {
-      "id": 1058477778,
-      "text": "",
-      "title": "Tweets From Serena",
-      "author": "@369Serena on Twitter",
-      "date": "",
-      "url": "https://x.com/369Serena/status/2103705402793730449"
-    },
-    {
-      "id": 1058453528,
-      "text": "ElevenLabs 确实好用，但按字数计费烧钱太狠，把商业甚至敏感音频往云端扔也总让人心里打鼓。最近 GitHub 上星标冲到 37k 的 VoiceStudio 算是把全本地化的语音平替做扎实了。\n\n简单盘一下它解决痛点的几个地方：\n\n真正意义上的 Local-First。核心基于 OmniVoice \n\n!",
-      "title": "Tweets From TechVerser",
-      "author": "@realfxw on Twitter",
-      "date": "",
-      "url": "https://x.com/realfxw/status/2104017592344088978"
-    },
-    {
-      "id": 1058206169,
-      "text": "",
-      "title": "Tweets From Jaden思考日志",
-      "author": "@Jaden_riku on Twitter",
-      "date": "",
-      "url": "https://x.com/Jaden_riku/status/2039002380524736531"
-    },
-    {
-      "id": 1058206168,
-      "text": "What is effort really? When do you change it it and why not just use max effort for everything?\n\nI dove deep into this problem, looking into evals and doing my own tests and I was quite surprised by the results.",
-      "title": "Tweets From Thariq",
-      "author": "@trq212 on Twitter",
-      "date": "",
-      "url": "https://x.com/trq212/status/2103576349499855160"
-    },
-    {
-      "id": 1058206167,
-      "text": "AX：谷歌开源的Agent调度系统\n\n专门用来管理和运行“AI 智能体”的调度系统。现在的 AI 不仅能回答问题，还能像真人助理一样，自主使用各种工具、查阅资料甚至编写运行代码来完成复杂任务。但当海量的 AI 助理同时运转时，后台就需要一个强有力的“交通指挥中心”来统一分配计算资源并确保安全。AX \n\n!",
-      "title": "Tweets From Gorden Sun",
-      "author": "@Gorden_Sun on Twitter",
-      "date": "",
-      "url": "https://x.com/Gorden_Sun/status/2103496830646628739"
-    },
-    {
-      "id": 1057761772,
-      "text": "",
-      "title": "Tweets From Elvis",
-      "author": "@omarsar0 on Twitter",
-      "date": "",
-      "url": "https://x.com/omarsar0/status/2102762406204076532"
-    },
-    {
-      "id": 1057298848,
-      "text": "opus 5.5、本当にやばすぎる...\n\n5分もかからずこのピクセルアニメーション出してきやがった。\n\nプロンプトをリプ欄に貼っておく👇",
-      "title": "Tweets From りくお| AIエンジニア学生",
-      "author": "@riku720720 on Twitter",
-      "date": "",
-      "url": "https://x.com/riku720720/status/2102515055116063144"
-    },
-    {
-      "id": 1057286636,
-      "text": "Jev要被开源模型干掉了 ？我来实测两个决策模型的能力，到底有没有吹牛？\n\nJev 实际上不应该跟LLM相比，要测就得找同一个生态位的对手！于是我找到了同样是决策模型的 FLock——一个超轻量级的决策模型，而且完全开源免费\n\n为了不测垃圾数据，我从美国消费者金融保护局（CFPB）公开数据库摘了 1,000",
-      "title": "Tweets From 梭哈.AI",
-      "author": "@SUOHA_AI on Twitter",
-      "date": "",
-      "url": "https://x.com/SUOHA_AI/status/2102734061672214609"
-    },
-    {
-      "id": 1057027540,
-      "text": "This little character deserved a life outside the image 🌱\n\nPlay here -",
-      "title": "Tweets From Rege",
-      "author": "@rege_dev on Twitter",
-      "date": "",
-      "url": "https://x.com/rege_dev/status/2102377947156078731"
-    },
-    {
-      "id": 1057027537,
-      "text": "",
-      "title": "Tweets From Maestro",
-      "author": "@maestrooth on Twitter",
-      "date": "",
-      "url": "https://x.com/maestrooth/status/2092658066714177657"
-    },
-    {
-      "id": 1056819037,
-      "text": "",
-      "title": "Tweets From 卡尔的AI沃茨-e/acc",
-      "author": "@aiwarts on Twitter",
-      "date": "",
-      "url": "https://x.com/aiwarts/status/2102240456092626951"
-    },
-    {
-      "id": 1055821905,
-      "text": "Jev 生态 72 小时：从 46 条到 160 条\n\nJev 把「判断」变成了一个足够便宜、可以在代码里直接调用的原语。然后开发者社区在 72 小时内把这句话翻译成了项目。\n\n一、最热的方向：上下文压缩\n\ntamaratran/fast-jev-compaction 现在 3,169 星，是目前最大的 Jev 项目。思路是把摘要换掉：不再让 LLM",
-      "title": "Tweets From Yibie",
-      "author": "@yibie on Twitter",
-      "date": "",
-      "url": "https://x.com/yibie/status/2101095525793616162"
-    },
-    {
-      "id": 1055814157,
-      "text": "这将改变UI的形式，UI Spec\n\n传统 LLM：\n\n用户需求 → LLM 生成 UI JSON → Renderer → UI\n\n问题在于 LLM 同时承担了「决策 + 生成」\n\nJev：\n\n用户需求 → LLM 理解需求 → Jev 做决策 → UI Spec → Renderer → UI\n\n（1）LLM：理解需求，探索“应该做什么”",
-      "title": "Tweets From Jason Zhu",
-      "author": "@GoSailGlobal on Twitter",
-      "date": "",
-      "url": "https://x.com/GoSailGlobal/status/2101090205717467329"
-    },
-    {
-      "id": 1055813418,
-      "text": "人类最关键的能力，是能不能在自己造出来的东西面前，始终保持一种清醒和节制。机器的智能虽然很遥远，但是人类的愚蠢却是随时在场的。\n\n就像尼尔·波兹曼（Neil Postman）所写的那样，“人们感到痛苦的不是他们用笑声代替了思考，而是他们不知道自己为什么笑以及为什么不再思考。”",
-      "title": "机器没有在“思考”",
-      "author": "Ludwig Wang",
-      "date": "2026.09.19",
-      "url": "https://read.readwise.io/read/01m2wtknbks9d9q3z3n562kyhk"
-    },
-    {
-      "id": 1055203852,
-      "text": "Jev 这个 waitlist 还是很给力的，昨天申请，今天就能用上。\n\n给已经拿到 API、但还不知道怎么玩的人整理了一份 Awesome Jev，目前我能确认到的 Jev 项目基本都在这里：\n\n1. jev-ultrafast\nBrowser Use 做的高速浏览器 Agent。Jev  \n\n!",
-      "title": "Tweets From 思维怪怪",
-      "author": "@0xLogicrw on Twitter",
-      "date": "",
-      "url": "https://x.com/0xLogicrw/status/2100478725393686556"
-    },
-    {
-      "id": 1055203849,
-      "text": "Zed 新出的这个 delta 不知道大家用了没有 \n\n我简单用了一下，非常有趣，放弃了 PR 的合并代码的方式，而是换成了一种特殊的 thread 形式，因为他们觉得 PR 对 Agent 已经非常不友好了，AI 帮你写得又快又多，一次改动往往一大坨  打开 PR 面对海量 diff，又不知道你和 AI",
-      "title": "Tweets From Viking",
-      "author": "@vikingmute on Twitter",
-      "date": "",
-      "url": "https://x.com/vikingmute/status/2100474311635251708"
-    },
-    {
-      "id": 1055203846,
-      "text": "昨天出的  Jev 模型\n适合高频决策，那岂不又是适合打游戏？\n\n之前用 GPT-6 Astra 代打杀戮尖塔2\n能力强但速度慢。\n\n我刚实测用 Jev 打，行动思考只需 0.7秒，\n画面我都没看清它就操作完了。\n这超人类游戏速度，\n着实又让我震惊瘫坐了😅\n\n语言很难描述这感觉，看视频⬇️",
-      "title": "Tweets From Paulwei",
-      "author": "@coolish on Twitter",
-      "date": "",
-      "url": "https://x.com/coolish/status/2100570517954838897"
-    },
-    {
-      "id": 1055203845,
-      "text": "ChatGPT 联合发明人创办的 TypeSafe AI 正式发布了一种全新类别的 AI 模型：\"System One 模型\"，以及该类别下的第一个模型 Jev。和现有的大语言模型不同，Jev 完全放弃了文本生成能力，专门为软件内部的快速决策而设计：输入非结构化数据，输出带有校准概率的类型安全结构化结果。\n\n简单说：Jev",
-      "title": "Tweets From 宝玉",
-      "author": "@dotey on Twitter",
-      "date": "",
-      "url": "https://x.com/dotey/status/2100109937237987823"
-    },
-    {
-      "id": 1054594823,
-      "text": "做浏览器 Agent 出名的 browser-use，这次开源了一个跟浏览器没关系的东西\n\nlife-recorder，上线两天 204 star，MIT\n\n一句话：把你的一整天录下来，变成一份本地的 Markdown 人生日志\n\niPhone 端锁屏也在录，每分钟切一段 AAC 传到你自己的 Mac，Mac 用 whisper.cpp",
-      "title": "Tweets From Jason Zhu",
-      "author": "@GoSailGlobal on Twitter",
-      "date": "",
-      "url": "https://x.com/GoSailGlobal/status/2099468318394728499"
-    },
-    {
-      "id": 1054261772,
-      "text": "今天学习了一下amp团队是如何用agent的非常棒！特别适合刚入门agent的新人，不走弯路。\namp对agent的认识一直是超前的，没什么好推荐的用的都知道这东西有多好。\n  \n\n!",
-      "title": "Tweets From Long Chen",
-      "author": "@LongChenNotes on Twitter",
-      "date": "",
-      "url": "https://x.com/LongChenNotes/status/2099011031091790191"
-    },
-    {
-      "id": 1054261770,
-      "text": "一个请求进入 LLM 推理引擎后，到底经历了什么？\n\nTogether AI 工程师 Zain 讲明白了一个请求的一生：一次传播产一个 token，prefill 吃算力、decode 吃显存，KV 缓存、连续批处理层层接力，Agent 循环再把 GPU 榨干。前缀缓存让 100 轮 Agent 计算量从 55 倍降到 10 倍。",
-      "title": "Tweets From Meng Shao",
-      "author": "@shao__meng on Twitter",
-      "date": "",
-      "url": "https://x.com/shao__meng/status/2098783138118041760"
-    },
-    {
-      "id": 1053675154,
-      "text": "you can go fishing on my new portfolio site 🐟",
-      "title": "Tweets From Grace Wang",
-      "author": "@gracewangdesign on Twitter",
-      "date": "",
-      "url": "https://x.com/gracewangdesign/status/2098506237901963620"
-    },
-    {
-      "id": 1053675152,
-      "text": "把一句话想法变成可探索、可交互的 Three.js 3D 场景，免去从零选渲染器和写规范的过程。\n\n\n\nviettranx 写的独立 Skill，装进 Claude Code 或 Codex 就能接单做 3D，整套 skill 文件夹拷过去用。\n\n仓库里有 223 个配方、440 条知识记录、22 个带实拍图的 kit 蓝图，37 个示例 \n\n!",
-      "title": "Tweets From Geek Lite",
-      "author": "@QingQ77 on Twitter",
-      "date": "",
-      "url": "https://x.com/QingQ77/status/2098387330314699172"
-    },
-    {
-      "id": 1053675151,
-      "text": "[Design Skills 分享] IP as Logo (5.1K 🌟 - Sida)\n\n把你的 IP 形象通过 GPT Image、Seedream 5.0、Nano Banana 等 AI 图像模型生成 “极简、圆润、婴儿化可爱” Logo 图像。这个 Skill 不生成插画，是生成一个缩到 32×32 像素仍可识别的符号。\n\n开源项目\n \n\n!",
-      "title": "Tweets From Meng Shao",
-      "author": "@shao__meng on Twitter",
-      "date": "",
-      "url": "https://x.com/shao__meng/status/2098606409717887237"
-    },
-    {
-      "id": 1053206890,
-      "text": "OpenAI大善人啊！这才是授人以渔！！\n简直是保姆级教程，教会你怎么用image 2.5生成自己想要的图！！\n\nOpenAI 刚刚发布了一份非常详细的 GPT Image 2.5 Prompt 指南，而且完全免费！\n这份指南把图片生成和编辑时，提示词到底该怎么写，讲得非常清楚。\n\n其中一个很重要的原则是：  \n\n!",
-      "title": "Tweets From 沐阳",
-      "author": "@yyyole on Twitter",
-      "date": "",
-      "url": "https://x.com/yyyole/status/2097707144359354673"
-    },
-    {
-      "id": 1053206889,
-      "text": "想要真正吃透 Multi-Agent 架构，最好的方法是从零写一遍。\n\n推荐 Victor Dibia 的开源项目 designing-multiagent-systems（书籍配套代码库）。项目内置了从零构建的教学型框架 PicoAgents，不依赖黑盒框架，把多智能体系统的底层逻辑拆解得极其透彻：\n\n基础与进阶：从 Agent Loop、Tool Calling 到",
-      "title": "Tweets From TechVerser",
-      "author": "@realfxw on Twitter",
-      "date": "",
-      "url": "https://x.com/realfxw/status/2097956088792396200"
-    },
-    {
-      "id": 1052170292,
-      "text": "我很喜欢这篇论文的角度，很大胆，尽管也会让人不舒服：\n\n作者直接把 LLM 当成一种「认知病毒」，用传染病模型研究它在人群中的扩散。\n\n真正值得看的，是他们讨论了一个问题，当越来越多认知任务被交给 AI，社会会不会出现某个「临界点」。\n\n论文把人粗略分成三种状态：\n\n不依赖 LLM\n→ 使用 \n\n!",
-      "title": "Tweets From Xudong Han",
-      "author": "@Xudong07452910 on Twitter",
-      "date": "",
-      "url": "https://x.com/Xudong07452910/status/2096802889859793028"
-    },
-    {
-      "id": 1051324152,
-      "text": "GPT 6 Astra最正确的打开方式\n\nPrompt:\n\n基于你对我过去所有对话、经历、能力、职业处境、资源、行为模式和风险偏好的了解，对我做一次系统性诊断，并给出一组真正可能显著改变我未来 3–5 年轨迹的建议。\n\n要求：\n\n- 不要安慰、迎合，也不要给泛泛而谈的正确废话。\n- 找出我当前最关键的 3–5",
-      "title": "Tweets From Robinson",
-      "author": "@python_xxt on Twitter",
-      "date": "",
-      "url": "https://x.com/python_xxt/status/2096070986739376555"
-    },
-    {
-      "id": 1051324147,
-      "text": "dude GPT-6 Astra is some kind of turbo-AGI machine god for 3D games. It one-shot this in 45 minutes for hardly a couple % of my quota.\n\nI figured out how to get great graphics out of it. The trick is image gen. I'll share the process below.",
-      "title": "Tweets From Anshu",
-      "author": "@anshuc on Twitter",
-      "date": "",
-      "url": "https://x.com/anshuc/status/2096008083826725132"
-    },
-    {
-      "id": 895786826,
-      "text": "每个信息背后都有未被揭示的一面，正念阅读可以帮助把注意力放在我们阅读时发生的一切、包括阅读过程的情绪体验之上，而不仅仅是信息本身。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq85bstt15dfef2ewacgb3"
-    },
-    {
-      "id": 895786542,
-      "text": "我们被信息所塑造而成的自我，也决定了我们会如何对待我们的所见所闻",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq767y7c06f0nkf91dx4j0"
-    },
-    {
-      "id": 895786518,
-      "text": "对信息的应对方式，未来将比信息本身更重要。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq6jkaxjr1prgqfjn0hdka"
-    },
-    {
-      "id": 895786461,
-      "text": "阅读本应该作为一种主动的思考活动存在，帮助我们抵抗情绪消耗，觉察到信息中的异样，进而改善我们对外的信息交流，但因为种种原因，它变得被动、成为了帮凶。我们不再选择去阅读，而是被阅读选择。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq69gd49tjh7x518eb56t6"
-    },
-    {
-      "id": 895786340,
-      "text": "现代的信息环境很擅长伪装，假装对我们有益，假装信息越多越好，好让我们沉浸其中。社交媒体设计的各种机制就是在利用这种情绪，从而进一步放大了危害。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq5gg75xj6v4hxm1wtxqm2"
-    },
-    {
-      "id": 895786326,
-      "text": "不要低估这种波动，它们悄悄地在我们的心里堆积成大山。几秒钟的信息输入，可能引发数天的情绪消耗，它持久、隐蔽、没有终结甚至无法暂停。作为社交动物，我们会通过他人、外界来判断和定义自己。在地球的所有生物中，也许只有人类会有这样的深刻体验吧，这既是一种天赋，又是一种诅咒。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq585d3y2k3q3w4dg3j1nt"
-    },
-    {
-      "id": 895786294,
-      "text": "在原始社会，人类的情绪波动通常来自引发生存危机的信号，这些情绪可以转化为巨大的行动力，避免灾难的发生，帮助生命延续。但现在呢？情绪的波动很少来自实质的生存挑战，而是转向了心理层面的认同，源于那些看似无害的碎片化的信息体验。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq4gc9xp8y1k6afrqcpwfx"
-    },
-    {
-      "id": 895786256,
-      "text": "阅读就是解读和理解世界，原来一切都有关阅读。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq3gxkdcd31y6zw7jsdz1x"
-    },
-    {
-      "id": 895786221,
-      "text": "我们是谁？我们应该如何定义自己？除了镜子面前的肉体，我们的情感、文化、思想，我们对信息的品味偏好，其实才真正塑造了我们的身份认同，它们一直在变化，也因此对我们自我认知的影响，远远超出了肉身的局限。",
-      "title": "如何夺回失去的注意力？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbq2td3zp4jfxrw77e6c8nr"
-    },
-    {
-      "id": 895785856,
-      "text": "觉察、重构、创造，这三个策略逐步升级，是从无意识到有意识，到创造意识的过程。最初你什么都不用做，只需有心观察，看清楚环境；接下来，你重新组织信息，成为信息流的主人；最终你按捺不住激情，分享、写作，将阅读变成了自己的一部分，升华了一切。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpyafmkmbrz2pvd9skxrgk"
-    },
-    {
-      "id": 895785683,
-      "text": "通过写作，你可以占有和塑造这个世界上的任何事物。当你生长出这样的塑造力，在阅读社交媒体时，你将不再被算法趁虚而入。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpy3wndh3fdhn45q0kr9tq"
-    },
-    {
-      "id": 895785466,
-      "text": "对社交媒体、对聊天记录、对身边的一草一木记录想法。把自己置身于什么样的环境，就会有什么样的思考方式，善待自己脑海中的思绪。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpxrpzvg66dt6cbzbgmp8b"
-    },
-    {
-      "id": 895784665,
-      "text": "要给信息以耐心、时间和空间。这正是社交媒体不希望你做的。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpwc54nsrxfcz4k8kf6xfd"
-    },
-    {
-      "id": 895783568,
-      "text": "就像食物可能影响健康一样：信息塑造认知，认知影响决策，决策就是你怎么过这一生。没有人应该交出自己人生的决策权。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbptxvndpey5bhbac4eftpd"
-    },
-    {
-      "id": 895783022,
-      "text": "这种权威崇拜之下，人们会模仿同一圈层人们的做事方式甚至品味，把它们变成自己的一部分，而社交媒体会放大这个特点，让使用者不经推敲地掉入别人的叙事里，获得某种安全感。这种安全感是庇护所，也是慢性毒药，阻止人们活出自我。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpt5vbtbe88fydftddg21h"
-    },
-    {
-      "id": 895782434,
-      "text": "重要的是，找到不被算法奖励的，真实的第一手信息，寻求理解，不被操控情绪。「寻求理解」就是阅读的目标之一。「不被操控情绪」就是我们的正念阅读主题。",
-      "title": "没有社交媒体的世界，会变得更好吗？",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbpsj7s5vfj04yzp5x0c8bm"
-    },
-    {
-      "id": 895764993,
-      "text": "在注意力争夺与信息泛滥的时代，人们仍然有选择，构建自己的知识空间。工具塑造我们阅读的方式是，它不只筛选和管理信息，更在校准我们的注意力，在每一次打开时，提醒我们是在按照自己的价值观行事。",
-      "title": "读者，新闻最后的良心｜正念阅读",
-      "author": "mp.weixin.qq.com",
-      "date": "2025.05.28",
-      "url": "https://read.readwise.io/read/01jwbkpyk295t1jnh9cdhhc99f"
-    },
-    {
-      "id": 895227662,
-      "text": "问题不在于阅读工具、AI 能做什么，而在于我们还想保留的是什么。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83f3vnv9pepe5txym97xe2"
-    },
-    {
-      "id": 895227655,
-      "text": "什么是更好的生活？有人追求轻松，有人渴望意义。技术的发展似乎一直在承诺会帮你搞定一切，听起来越来越像是一种理想生活的样子。但不放弃对世界的理解，做出不被噪音干扰的选择，才是真正的自由。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83erbm7ht503m4z7te623w"
-    },
-    {
-      "id": 895227610,
-      "text": "好的阅读，就是身临其境，是拉长时间，加深生命的厚重感的方法。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83dpfjtc5v7csqp33syaw5"
-    },
-    {
-      "id": 895227601,
-      "text": "一篇文章带来的感受，能让人回味许久。现在不要说看过什么文章了，有时连上一顿吃了什么都记不清了。一切快到没时间沉淀，就被下一条推送覆盖。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83db2a6z435x33ptkj3bhp"
-    },
-    {
-      "id": 895227571,
-      "text": "我们面对的是更大的输入流、更短的注意力、源源不断生成的 AI 内容。「等下再看」不仅无效，反而成了阻碍：下一条内容更短、更懂你，只需滑动一下手指就能获得。我们已经不再拥有「稍后」了，我们的时间就是平台的商品。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83cxp7n0vcyw8yts1mxy8f"
-    },
-    {
-      "id": 895227564,
-      "text": "稍后阅读的问题根源：它是一种对当下时间管理无能为力时的心理安慰剂。我们把解决问题的希望寄托在工具上，而非直面问题的根源本身。",
-      "title": "Pocket - 与稍后阅读的漫长告别",
-      "author": "Bookmark / Raindrop.io",
-      "date": "2025.05.27",
-      "url": "https://read.readwise.io/read/01jw83cdhcvc3k9v44vfx62592"
-    },
-    {
-      "id": 894828110,
-      "text": "Intellectual rigor comes from the journey: the dead ends, the uncertainty, and the internal debate. Skip that, and you might still get the insight–but you’ll have lost the infrastructure for meaningful understanding. Learning by reading LLM output is cheap. Real exercise for your mind comes from building the output yourself.",
-      "title": "Thoughts on Thinking",
-      "author": "Dustin Curtis on Svbtle",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw6ks7mfjm7hpqxmrkrm4c7s"
-    },
-    {
-      "id": 894828031,
-      "text": "Thinking is compounding–the more you think, the better your thoughts become.",
-      "title": "Thoughts on Thinking",
-      "author": "Dustin Curtis on Svbtle",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw6kqe5gyb9jzqc70ynzq28y"
-    },
-    {
-      "id": 894824214,
-      "text": "作者坦率地描述了自己在AI时代创作和思考时的困境。他曾经通过写作不断打磨思想、获得成长和满足，但现在，AI能够迅速生成完整、精致的内容，让他觉得自己的原创思考变得无足轻重。作者发现，频繁依赖AI不仅削弱了自己的直觉、聪明才智和思辨能力，还让他对分享个人想法失去了动力。虽然AI让他获取知识的速度和广度前所未有，但这种“现成答案”并没有带来真正的理解和成长。作者反思，只有亲自经历思考的曲折过程，才能获得深刻的认知和内在的提升，而AI输出的内容则像是一种“精神麻醉”。尽管如此，他依然坚持用自己的语言表达真实的想法，哪怕AI能写得更快更好，这种人类的表达依然有其独特的意义。",
-      "title": "AIGC Weekly #123 | AIGC Weekly",
-      "author": "quaily.com",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw6k7th21vr8c3hryktb555w"
-    },
-    {
-      "id": 894646365,
-      "text": "住什么样的地方，做什么样的工作，并不能完全定义我们是谁。真正决定我们是谁的，是每个人的内心。这是比环境更坚固的东西。……如果内在的自己没有变化，不过是在一个崭新的地方复制旧有的生活。 —— 《难过的话我可以把你吃掉",
-      "title": "隐说 No.7 东拼西凑的见闻不是博学",
-      "author": "Ludwig Wang",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw5hwj2m8p5sxbczne952hz9"
-    },
-    {
-      "id": 894646358,
-      "text": "> 愚蠢并不是一种智力缺陷，而是一种道德缺陷。",
-      "title": "隐说 No.7 东拼西凑的见闻不是博学",
-      "author": "Ludwig Wang",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw5hw3794z03ytqwjv251014"
-    },
-    {
-      "id": 894646175,
-      "text": "在这个海量数据信息的时代，要警惕海量信息知识带来的“致饱幻觉”，更要不断摄入系统知识和锻炼深度思考的能力。",
-      "title": "隐说 No.7 东拼西凑的见闻不是博学",
-      "author": "Ludwig Wang",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw5htraqy602nn9fxj2rdqxn"
-    },
-    {
-      "id": 894646143,
-      "text": "一个人的思想发育史就是他的阅读史",
-      "title": "隐说 No.7 东拼西凑的见闻不是博学",
-      "author": "Ludwig Wang",
-      "date": "2025.05.26",
-      "url": "https://read.readwise.io/read/01jw5hsexs1wggbqy4gwjcqbw2"
-    },
-    {
-      "id": 894116121,
-      "text": "但 AI 始终没有取代你，AI 没有办法代替你去经历人生、体验命运、连接你我。它只是在你已经经历完这一切之后，耐心的倾听、恰当的引用、精准的表达成文章。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35xgdtqa73x0dpb8k3a6h1"
-    },
-    {
-      "id": 894116104,
-      "text": "短视频早已经是一种新时代的“普通话”，那里沉淀着大量被结构化表达的社会知识。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35wr7q0w4bnfs9erpwmttk"
-    },
-    {
-      "id": 894116100,
-      "text": "未来决定一篇文字能否产生的，不再是作者的“写作能力”，而是作者的“表达意愿”和“生活体验”。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35wfmeth5dvvw3exv5ynfx"
-    },
-    {
-      "id": 894116081,
-      "text": "许多职业写作者之所以对 AI 的崛起感到焦虑，恰恰是因为他们的创作更多依赖于对他人生活的观察与转述，自身的体验反而相对单薄。当 AI 赋予了更多普通人自我书写、自我表达的能力时，这类“代言人”式的写作者，无疑将面临最直接的冲击。\n\n从这个角度讲，AI 并没有取代人类写作，而是压缩了人类写作的延时。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35vqyyjntvvgkgsnq3h8gb"
-    },
-    {
-      "id": 894116047,
-      "text": "不是每个人都有能力将自己的所思所想、所见所闻，清晰、准确、生动地用文字表达出来。文字素养，依然是少数人的“特权”。我们看到无数鲜活的故事、深刻的洞察，因为表达能力的匮乏，而湮没无闻。\n\n而 AI 正在改变这一切。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35tsra1assvrrdmdzdfaj2"
-    },
-    {
-      "id": 894116021,
-      "text": "“稍后阅读”的本质，是对抗信息过载和时间稀缺。但当 AI 能够以近乎无限的算力，为我们提供即时的、个性化的信息服务时，“稍后”的必要性和可行性自然就大大降低了——你为什么会担心错过一些信息呢？你下次需要的时候，直接向 AI 提问就行了。\n\n文字内容，在消费端，其获取和理解的速度，已经前所未有地接近了短视频的“即时”行乐。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35st83r37tnkxfqqpcm027"
-    },
-    {
-      "id": 894116017,
-      "text": "AI如同一个阅读加速器和减速器，它赋予了你掌控阅读节奏和深度的灵活性。时间不再是稀缺资源，或者说，AI通过提升信息处理效率，变相“创造”了时间。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35se8nkyj7hr0mgvgr177a"
-    },
-    {
-      "id": 894116002,
-      "text": "为什么说AI时代不再需要“稍后阅读”？因为“稍后”所隐含的“等待”和“延迟”，正在被AI无情地压缩。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35rh13t9spfxca205qpkjs"
-    },
-    {
-      "id": 894115820,
-      "text": "Pocket们扮演的是信息管家的角色，更是焦虑的缓冲带。曾几何时，它让我们在信息洪流中不至于手足无措，相信自己总有办法对抗遗忘。然而，这种“稍后”的承诺，本身就内含着一种与信息即时性的对抗，一种对深度阅读价值的坚守，以及一种对个人时间掌控能力的自信。",
-      "title": "文字的速度终于赶上了短视频",
-      "author": "评论尸",
-      "date": "2025.05.25",
-      "url": "https://read.readwise.io/read/01jw35pxax9e9f156z7nrbfp3w"
-    },
-    {
-      "id": 893041217,
-      "text": "一个从零开始设计的复杂系统永远不会有效，你必须从一个可以运行的简单系统开始。",
-      "title": "科技爱好者周刊（第 349 期）：神经网络算法的发明者",
-      "author": "阮一峰的网络日志",
-      "date": "2025.05.23",
-      "url": "https://read.readwise.io/read/01jvxsyf4spsa7jgjj9r1cg43e"
-    },
-    {
-      "id": 806988839,
-      "text": "就像画家能够分辨常人无法区分的色彩一样，情绪也是如此。如果具备了快速辨别各种情绪的能力，被贴上标签的情绪就会化为“语言‘结界’”，保护你的精神世界。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.03",
-      "url": "https://readwise.io/open/806988839"
-    },
-    {
-      "id": 806988838,
-      "text": "提高情绪粒度的方法有2种： \n①学习新的词汇。\n②为情绪贴标签。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.03",
-      "url": "https://readwise.io/open/806988838"
-    },
-    {
-      "id": 806988837,
-      "text": "情绪粒度是心理学的概念，指的是用具体的语言表达模糊的情绪的能力。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.03",
-      "url": "https://readwise.io/open/806988837"
-    },
-    {
-      "id": 806988836,
-      "text": "自我是保护机制的集合体。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.03",
-      "url": "https://readwise.io/open/806988836"
-    },
-    {
-      "id": 806988835,
-      "text": "我们也可以认为精神的脆弱性是大脑灵活性的表现。\n没有任何强度的水，可以自由地改变形状，渗入码头的岩壁；合气道高手能够借助对手的力量将其扔出去。较为灵活的一方常常会取得最后的胜利。如果我们能够以柔克刚，反过来利用人类精神功能的灵活性，是不是就有可能解决“故事”的问题呢？",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.03",
-      "url": "https://readwise.io/open/806988835"
-    },
-    {
-      "id": 806988834,
-      "text": "①“故事”会在脑内自动发挥作用，我们无法控制。\n②我们以为“故事”是唯一的现实，并且没有意识到这一点。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988834"
-    },
-    {
-      "id": 806988833,
-      "text": "这样便不难看出，为何“做回自己”“活出自己的风格”这些流行于世的建议难以执行。因为再怎么追寻真正的自我，我们是怎样的人是由周围的“故事”决定的，而它又总是处在不断的变化中。说到底，自我的感觉本身也不过是浮现在“故事”和“故事”间的虚构概念。想要寻找本来的自己是不可能的，就像我们不能享用甜甜圈中间的空洞一样。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988833"
-    },
-    {
-      "id": 806988832,
-      "text": "自我的轮廓会在与他人的“故事”交会时被勾勒出来，并且会根据不同的“故事”灵活地变换形态。无论哪种自我都不是绝对的存在，只是浮现在“故事”与“故事”间的暂时性的虚构概念。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988832"
-    },
-    {
-      "id": 806988831,
-      "text": "尽管自我这一单一的精神功能实际上并不存在，但是由于大脑不间断地进行“故事”创作，我们会误以为自我是一种绝对的存在。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988831"
-    },
-    {
-      "id": 806988830,
-      "text": "自我是由“故事”构成的",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988830"
-    },
-    {
-      "id": 806988829,
-      "text": "人的行为并不总与他自己所说的一致，他会按照自己相信的‘故事’行动。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806988829"
-    },
-    {
-      "id": 806772254,
-      "text": "弗洛姆在《爱的艺术》中一直在强调，爱是需要练习，爱是一种能力。",
-      "title": "Vol.48 为什么我劝你停止提供“情绪价值”？",
+      "id": 861783176,
+      "text": "这种青春既不残酷也不威风，它完全可以被忽略掉，完全不需要存在。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.04.02",
+      "url": "https://readwise.io/open/861783176"
+    },
+    {
+      "id": 861783175,
+      "text": "倒B说：“没错，你要学会做分母，别去做那个分子，就可以了。”",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.03.28",
+      "url": "https://readwise.io/open/861783175"
+    },
+    {
+      "id": 861783174,
+      "text": "人的一生中，总有一些时候是蒙头蒙脑的。通常来说，越重要的时刻越容易犯傻，日后回想起来，就有一种做梦一样的感觉。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.03.28",
+      "url": "https://readwise.io/open/861783174"
+    },
+    {
+      "id": 861783173,
+      "text": "我说，凡事皆有概率，怀孕是概率，吃错药是概率，踩上香蕉皮是概率。人皆有死，具体用什么方法死掉，这也是概率。像我这样在桥上抽抽烟，结果被炸死了，这个概率当然很低，但概率低的事，并不等于不会发生，比如我认识了张小尹，这也是概率很低的事情。我很爱张小尹，因此也爱着这个概率，但我不爱把自己炸上天，从年轻的时候就是这样。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.03.28",
+      "url": "https://readwise.io/open/861783173"
+    },
+    {
+      "id": 861783172,
+      "text": "后来我发现这个希望落了空，希望本不称之为希望，想的人多了，就说是希望。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.23",
+      "url": "https://readwise.io/open/861783172"
+    },
+    {
+      "id": 861783171,
+      "text": "他人是地狱，这句话听过吗？",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.23",
+      "url": "https://readwise.io/open/861783171"
+    },
+    {
+      "id": 861783170,
+      "text": "在我和她之间，迷失是一种永恒的状态，也是我通往她的唯一的道路。这很像是宿命，假如我不曾迷失，我也就永远不会遇到她。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.23",
+      "url": "https://readwise.io/open/861783170"
+    },
+    {
+      "id": 861783169,
+      "text": "我认为这就是他的理想，可惜他老了，理想对他来说也没什么价值。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.23",
+      "url": "https://readwise.io/open/861783169"
+    },
+    {
+      "id": 861783168,
+      "text": "人老了以后做梦，都是关于往昔的。人老了就没有未来了，即使在梦里也看不到未来",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.23",
+      "url": "https://readwise.io/open/861783168"
+    },
+    {
+      "id": 861783167,
+      "text": "我回想起数学老师的话，路小路把曲线看成屁股，因此他是一个悲观的人。这时我开始认真反思这句话，我认为他的意思是：我不但会把曲线看成屁股，还会把屁股看成曲线。这样的人必定悲观得无可救药，因为，他眼前的世界是一团糨糊，所有的选择都没有区别。",
+      "title": "少年巴比伦：珍藏纪念版",
+      "author": "路内",
+      "date": "2023.01.12",
+      "url": "https://readwise.io/open/861783167"
+    },
+    {
+      "id": 860624359,
+      "text": "给AI一个可衡量的目标，然后让其自己去探索，然后通过RL提升模型，仅此而已。",
+      "title": "如何评价 Kimi 发布的多模态推理模型 k1.5？",
+      "author": "Flood Sung",
+      "date": "2025.03.07",
+      "url": "https://readwise.io/open/860624359"
+    },
+    {
+      "id": 860621007,
+      "text": "如果你打算开始写作，一定要让这件事对你有用。因为大概率你将经历很久无人问津的时光，只有让写作对你有用，你才能坚持下去。",
+      "title": "短更新：Advice for a friend who wants to start a blog",
       "author": "cubox.pro",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806772254"
+      "date": "2025.03.07",
+      "url": "https://readwise.io/open/860621007"
     },
     {
-      "id": 806772205,
-      "text": "找个对象，如果对方不能提供经济支持，起码要提供情绪价值吧？\n\n这在社会学家伊娃·易洛思看来：当亲密关系变得可量化和可评估后，人就变得可替代了，沦为了可以被买卖和交换的商品。",
-      "title": "Vol.48 为什么我劝你停止提供“情绪价值”？",
+      "id": 860620863,
+      "text": "毕竟人心从来隔肚皮，在脑机接口降临之前，真诚依然是种需要主动暴露弱点的行为艺术。但有一点是确定的，在大脑解码技术突破且普及之前，人将越来越难拿到别人“花心思”的证据，人与人之间的“猜疑成本”会越来越高。",
+      "title": "祖母的讣告也能用AI代写吗？",
+      "author": "追问 腾讯研究院",
+      "date": "2025.03.07",
+      "url": "https://readwise.io/open/860620863"
+    },
+    {
+      "id": 860620861,
+      "text": "语言本就是人类发明的第一代情感外骨骼。从结绳记事到ChatGPT，表达工具始终在进化中重塑人心。真正关键的或许不是追问文字是否从神经元直接跃入稿纸，而是检视创作过程是否经历心灵的淬炼——就像飞行器驾驶员仍需理解空气动力学，AI时代的情感表达者依然需要直面内心的勇气。",
+      "title": "祖母的讣告也能用AI代写吗？",
+      "author": "追问 腾讯研究院",
+      "date": "2025.03.07",
+      "url": "https://readwise.io/open/860620861"
+    },
+    {
+      "id": 860618923,
+      "text": "生成式人工智能本身并没有体验过情感。它们是从大量的文学作品、心理研究报告和个人写作信息中习得“情感”的相关概念，如同人类学家透过古籍残卷揣摩消逝的文明。马克维茨解释道：“这个过程有点像在不亲身体验的情况下学习一种文化，通过观察行为模式来理解某种情感范式，而不是第一视角体验。”",
+      "title": "祖母的讣告也能用AI代写吗？",
+      "author": "追问 腾讯研究院",
+      "date": "2025.03.07",
+      "url": "https://readwise.io/open/860618923"
+    },
+    {
+      "id": 860613859,
+      "text": "用户价值＝新体验－旧体验－替换成本",
+      "title": "2025 笔记教程创作计划",
+      "author": "Shin的笔记",
+      "date": "2025.03.07",
+      "url": "https://read.readwise.io/read/01jnqv2npkf9wn0wxxc1bfezrj"
+    },
+    {
+      "id": 860613812,
+      "text": "有了 AI，笔记全部堆在一起，直接问 AI 就好，还有整理的必要性吗？我曾一度也是这样认为。我还认为 AI 那么厉害，直接问 AI 就好了，自己根本没有读书的必要性。后来发现完全不是，笔记整理和读书，都是在增强我的第一大脑，让我自己思维更清晰，更明了。目前的 AI 用下来，我什么都问 AI，自己反而更笨了。",
+      "title": "2025 笔记教程创作计划",
+      "author": "Shin的笔记",
+      "date": "2025.03.07",
+      "url": "https://read.readwise.io/read/01jnqv286kdev2bjxvcpmhs56r"
+    },
+    {
+      "id": 860343462,
+      "text": "成为一家冷静的公司，关键就在于想清楚你是谁、你想服务谁、你想对谁说「不」，并由此做出决策。关键就在于你得知道，要对哪个部分做出优化。\n——《重来 3：跳出疯狂的忙碌",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343462"
+    },
+    {
+      "id": 860343306,
+      "text": "成为一家冷静的公司，关键就在于想清楚你是谁、你想服务谁、你想对谁说「不」，并由此做出决策。关键就在于你得知道，要对哪个部分做出优化。",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343306"
+    },
+    {
+      "id": 860343277,
+      "text": "一个 CEO 最重要的任务，就是寻找正在发生的未来。\n——德鲁克，现代管理学之父",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343277"
+    },
+    {
+      "id": 860343242,
+      "text": "真正影响留存的就一件事情，就是在于用户知道功能而且期望与实际相符。",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343242"
+    },
+    {
+      "id": 860343191,
+      "text": "做好留存就一件事：\n\n产品功能符合用户预期",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343191"
+    },
+    {
+      "id": 860343101,
+      "text": "塑造工具并让工具反塑自身，好的工具应赋予人更多自由",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343101"
+    },
+    {
+      "id": 860343080,
+      "text": "是塑造工具并让工具反塑自身，好的工具应赋予人更多自由",
+      "title": "对话AFFiNE贺嘉琛：开源软件不是xx的平替，它可以成为比闭源更成功的产品",
+      "author": "Founder Park Founder Park",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860343080"
+    },
+    {
+      "id": 860303887,
+      "text": "通常，AI的“输出调整”依赖于外部提示（如用户反馈），而不是自己内在的主动修正，目前它无法评估自身的认知边界。程序工程师通过技术手段增强模型的内省能力仍属于工程技巧，而非模型自发的能力。AI的“类内省”是工具，不是心智。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860303887"
+    },
+    {
+      "id": 860303858,
+      "text": "AI的“类内省”是工具，不是心智。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860303858"
+    },
+    {
+      "id": 860303830,
+      "text": "是什么促进了人脑神经元之间的连接？是外部刺激。这个外部刺激，对于人类来说，不能忽视社会关系的变动，处于社会关系环绕的人类，其意识的形成与发展离不开社会。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860303830"
+    },
+    {
+      "id": 860302364,
+      "text": "既然社会在人类的适应过程中起着决定性的作用，那么心灵这一有机体从最初的时候就会受到社会生活的影响。可以说，心灵的任何能力均是在社会生活规律的基础上发展起来的。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860302364"
+    },
+    {
+      "id": 860302292,
+      "text": "计算机的符号操作永远无法产生真正的理解或主观意识 。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860302292"
+    },
+    {
+      "id": 860302141,
+      "text": "冥想强调自我觉察和内省，个体通过冥想可以理解自己的思维模式和行为习惯，促进自我成长和心理疗愈。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860302141"
+    },
+    {
+      "id": 860302133,
+      "text": "自我觉察是个体有意识地注意自己的思想、情感、身体感觉和行为，是一种即时性、非评判性感知。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860302133"
+    },
+    {
+      "id": 860301951,
+      "text": "在一个社会中，人们要能如意地生活，需要两个条件：一是我们要有把握地预测他人会发生的行为。二是我们要能体察人家所期望于自己的动作。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860301951"
+    },
+    {
+      "id": 860301711,
+      "text": "“说得出来的我”“说不出来的我”和“不想说出来的我”。“说得出来的我”是个体的用语言表达自己，与他人交流自己；“说不出来的我”是指内心中有自己能感知，但表达不出来的自己，中国语言传统中有“不言而喻”“言外之意”都与这种文化有关；“不想说出来的我”是指，每个人都有自己内心中的秘密，这要靠洞悉其内心世界去理解。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860301711"
+    },
+    {
+      "id": 860301632,
+      "text": "内省强调了个体的自我。“倘若想深入了解一个人的思想，就要首先了解其与同伴之间的关系。一般来说，主要有两种因素制约着人与人之间的关系：一种因素是宇宙的自然属性，人与人之间的关系在此因素的影响下极易发生变化；另一种因素是那些恒定不变的制度或习俗 ，像社会规律和国家的政治制度等，如果我们不弄清楚这些关系，我们便无法了解一个人的心灵活。”",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860301632"
+    },
+    {
+      "id": 860300889,
+      "text": "内省的局限性在于，无意识过程的不可触及性和自我认知的潜在偏差等会削弱其准确性。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300889"
+    },
+    {
+      "id": 860300856,
+      "text": "当然，科学技术进步促进了内省方法，如，人们已开发了通过有形互动和空间增强现实互动系统促进正念和自我反思，加强个人对内心状态的理解。在心理健康领域，内省因其治疗潜力日益得到认可。鼓励个人反思烦恼情绪的活动被证实可以提供结构化意识，帮助清理情绪，增进心理健康。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300856"
+    },
+    {
+      "id": 860300780,
+      "text": "个人往往对自己行为的解释模棱两可，被称为“内省幻觉”。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300780"
+    },
+    {
+      "id": 860300707,
+      "text": "人们的认识，一方面产生于对外界的探索；另一方面产生于对自己内心世界的感悟。",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300707"
+    },
+    {
+      "id": 860300691,
+      "text": "在《论内省及意识心理学方法的分析》一文中，费先生写道，“一说到内省，内省的经验就成了可以观察的物了。本来是‘所见’，现在是‘被见’了。所以内省的作用是去‘见所见’。若以内省是‘见所见’则所见者是‘所见所见’了。依照这样的一层一层‘参’出去，实在可以至于无穷。”",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300691"
+    },
+    {
+      "id": 860300438,
+      "text": "在马库斯·乔恩看来，“人脑是一种超凡的计算机，因为普通硅基计算机只能根据人类编写好的程序来完成一项任务，但人脑却不需要外部进行编程，它是一种自编程计算机。婴儿出生时就具备一个神经网络，其连接方式具有无数种可能性。对婴儿的脑进行编程 ，即产生新连接、强化一些连接，以及剪掉更多的连接，是通过他对世界的感受，通过眼睛、耳朵、鼻子和皮肤不断涌入的各种信息来完成的。”",
+      "title": "人类通往人工智能意识的路还很远",
+      "author": "丁元竹 腾讯研究院",
+      "date": "2025.03.06",
+      "url": "https://readwise.io/open/860300438"
+    },
+    {
+      "id": 857681351,
+      "text": "人真的要学会推销自己",
+      "title": "我发现人真的要学会推销自己",
+      "author": "南呢中 每日豆瓣",
+      "date": "2025.02.27",
+      "url": "https://readwise.io/open/857681351"
+    },
+    {
+      "id": 857638239,
+      "text": "每一次曾经的记录都像一颗水珠，会在未来的某一天汇成溪流，推着你流向你自己一手创造的未来。",
+      "title": "【flomo实践】避免纠结和内耗，如何开始不费力的记笔记？",
+      "author": "Lvy flomo浮墨笔记",
+      "date": "2025.02.27",
+      "url": "https://readwise.io/open/857638239"
+    },
+    {
+      "id": 857638083,
+      "text": "必要难度理论，是认知科学家比约克夫妇（Robert A. Bjork、Elizabeth Ligon Bjork）在 1994年提出的。它的意思是，人的记忆有两种基本机制：存储和提取。过去，人们通常以为，记得越快，学习效果越好。简言之，存储越容易，提取就越快。但比约克的实验发现了与常识相反的结论：“存储与提取负相关”。也就是说，存入记忆越容易，提取出来越困难；反之，如果你有些吃力地存入，知识提取会更方便。",
+      "title": "【flomo实践】避免纠结和内耗，如何开始不费力的记笔记？",
+      "author": "Lvy flomo浮墨笔记",
+      "date": "2025.02.27",
+      "url": "https://readwise.io/open/857638083"
+    },
+    {
+      "id": 855250172,
+      "text": "时间永远单向流动，而文字是永恒的对抗遗忘的方式。",
+      "title": "筚路蓝缕，以启山林：我的 2024 年度总结",
+      "author": "Enc3lMag1k",
+      "date": "2025.02.21",
+      "url": "https://read.readwise.io/read/01jmmcdd5wqhc72y48adhx0pda"
+    },
+    {
+      "id": 855250162,
+      "text": "我们一起等到最初和最后一天，世界剥破仍如新橙蘸新雪。",
+      "title": "筚路蓝缕，以启山林：我的 2024 年度总结",
+      "author": "Enc3lMag1k",
+      "date": "2025.02.21",
+      "url": "https://read.readwise.io/read/01jmmcd1f8p80pfcvqfca9ffr5"
+    },
+    {
+      "id": 852390920,
+      "text": "越相信工具，就会越少调用自己的判断和认知。",
+      "title": "DeepSeek 越强大，我就越容易变蠢？",
+      "author": "发现明日产品的 APPSO",
+      "date": "2025.02.15",
+      "url": "https://readwise.io/open/852390920"
+    },
+    {
+      "id": 851140820,
+      "text": "我渐渐开始明白，我可以学着倾听一种更加明智的声音，可以学会与生活共舞，而不是试图掌控它。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140820"
+    },
+    {
+      "id": 851140819,
+      "text": "如今，在生命风雨飘摇时，觉知是我唯一信任的东西。我会抓住所有机会，放下对于痛苦感受的抗拒。我会试着去欢迎这些感受，把注意力放在呼吸上。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140819"
+    },
+    {
+      "id": 851140818,
+      "text": "“愤怒之心会升起，但却无所占据。”",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140818"
+    },
+    {
+      "id": 851140817,
+      "text": "让自己与已经发生的事情和解，其意义不在于成为更有肚量的人，而是为了保护我们自己的心理健康，对装入大脑的情绪进行筛选。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140817"
+    },
+    {
+      "id": 851140816,
+      "text": "由于一心投入战斗而忽略了和平的信号。到了最后，我们才意识到战争已经结束。但其实，战争已经结束很久了。与自己达成的和平，是所有和平中最为重要的。一旦与自己和解，许多事情便会自然而然地迎刃而解。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140816"
+    },
+    {
+      "id": 851140815,
+      "text": "真正学会将人与其行为区分开来时，便标志着我们在人生修行中的精进。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140815"
+    },
+    {
+      "id": 851140814,
+      "text": "遇到有人行为过火或不端时，你仍完全可以严正拒绝。但是，你有能力把事件和人区分开来。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140814"
+    },
+    {
+      "id": 851140813,
+      "text": "我们唯一可以确定的事情，就是我们不可能永远彼此相伴。除此之外，其他的一切都只是可能。将这一点铭记于心，我们便会意识到，面对他人和生活本身的方式只有一种：那就是温柔以待。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140813"
+    },
+    {
+      "id": 851140812,
+      "text": "“但对于这只海星，这关乎生死。”",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140812"
+    },
+    {
+      "id": 851140811,
+      "text": "这个现实之中存在着一种共鸣，宇宙会对我们言行背后的意图予以回应。我们发出的能量，最终会返回到我们身上。世界没有应该的样子，你的世界是你眼中的样子，所以，请成为你想在这个世界上看到的美景。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140811"
+    },
+    {
+      "id": 851140810,
+      "text": "我们无法影响一切可能发生的结果，也不能让每件事都按照我们希望的方式发展。然而，我们仍可以选择以最为光明美好的意图作为出发点。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140810"
+    },
+    {
+      "id": 851140809,
+      "text": "在人生中做出决定和寻找前进的方向时，请将这一点谨记在心。我们可以做出选择，展现出自己美好的一面。今天比昨天多展现一些，明天比今天再多展现一些。人生苦短，真正参透这一点，不再把彼此和所拥有的东西视为理所当然，我们便会选择不同的方式度过此生。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140809"
+    },
+    {
+      "id": 851140808,
+      "text": "“一切总有终结的一天，不要在身后留下任何阴影。”",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140808"
+    },
+    {
+      "id": 851140807,
+      "text": "我们的行为和记忆，就像我们浸在其中的洗澡水。水是干净还是浑浊，取决于我们自己。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140807"
+    },
+    {
+      "id": 851140806,
+      "text": "感谢周边所有的力量，感谢这些力量一直以来鼓励我诚信正直地生活。感谢你们为我提供了如此宝贵的机会，让我得以展现出自己的美好。我的最后一口呼吸，似乎要远比我预期的来得早，而现在的我，可以平静地回望过去，问心无愧地说，我没有做过不可原谅之事，没有做过让自己悔之不及或无法弥补的事情，也不必负担沉重的业力。当我的大限来临之时，当我要永远摆脱尘世纷扰之时，我能够坦然地迎接死亡，因为我知道，我已度过了美好的一生。咽下最后一口气的时刻，我将无惧于接下来可能发生的一切。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140806"
+    },
+    {
+      "id": 851140805,
+      "text": "在讲课时，我是不用讲稿的。我倒不是说准备讲稿有什么不对，但我有一种感觉，一旦开始用固定的稿件，每次都按照提前写下和排练多次的内容重复同样的话，我内心的某些东西便会枯萎和凋零。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140805"
+    },
+    {
+      "id": 851140804,
+      "text": "如果无法对自己慈悲，你对他人的慈悲就永远匮乏而不堪一击。想要在爱中成长，我们需要将爱意引向自身。而不幸的是，在我看来，我们很多人都忽视了对自己温柔以待，没有把这一点放在首位。我们常常对自己吹毛求疵，百般苛求，却没有看到，我们自己也应该得到慈悲，尤其是在我们难过脆弱之时。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140804"
+    },
+    {
+      "id": 851140803,
+      "text": "一般而言，这是一种由不同感情组成的和弦，作为觉知的基础，温柔和气，天真无邪，清醒透彻。这是我们内心深处的一种能够接纳一切的力量，这种力量让我们懂得，此时此刻，一切都是应有的模样。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140803"
+    },
+    {
+      "id": 851140802,
+      "text": "有一种体验能将我的感受表达得淋漓尽致，这就好比你在很长一段时间里常穿一件衣服，但有一天却突然觉得这件衣服不再那么合身了。衣服本身没有什么问题，只是该做改变的时候到了。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/851140802"
+    },
+    {
+      "id": 850874435,
+      "text": "毫无疑问，在我们两的生命历程交叠后，她的生命痕迹，已经深深地刻在了我的记忆里，与曾经的承诺相互交错、连接。\n\n这时候，承诺不再是约束和枷锁，而是我们共同面对生命无常的勇气。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
       "author": "cubox.pro",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806772205"
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874435"
     },
     {
-      "id": 806771591,
-      "text": "或许分离和死亡都不是最可怕的，可怕的是还没想好怎么过好这一生就已经走到了尽头，不论是挫折还是辉煌，不论是平淡还是精彩，都是生命中最好的礼物。",
-      "title": "假期过后不想上班？20款治愈小游戏帮你找回状态",
-      "author": "Cheems-Doge Lv.166天前 ·山东 关注",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806771591"
-    },
-    {
-      "id": 806771566,
-      "text": "愿潮湿的海风带走你的晚安，以渺小启程，以伟大结尾。",
-      "title": "假期过后不想上班？20款治愈小游戏帮你找回状态",
-      "author": "Cheems-Doge Lv.166天前 ·山东 关注",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806771566"
-    },
-    {
-      "id": 806758253,
-      "text": "所谓的情感通约，就是人们把对情感理性、算计的习惯，不自觉地从工作中，带入到了私人情感中。",
-      "title": "Vol.41 正在变味的现代爱情：为什么恋爱越来越难？",
+      "id": 850874218,
+      "text": "“生活感觉” 就是一个人内心深处对人生的独特体验和态度。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
       "author": "cubox.pro",
-      "date": "2024.11.02",
-      "url": "https://readwise.io/open/806758253"
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874218"
     },
     {
-      "id": 806381081,
-      "text": "成年人忘记了事情是多么复杂而决定不再发问。由于我们不曾意识到这个决定让我们不再刨根问底，结果我们一直认为，我们对事物如何运转的理解比实际上要深入。",
-      "title": "知识的错觉",
-      "author": "史蒂文·斯洛曼 菲利普·费恩巴赫",
-      "date": "2024.11.01",
-      "url": "https://readwise.io/open/806381081"
+      "id": 850874201,
+      "text": "浪漫爱情的核心，是深刻的共享的生活感觉。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
+      "author": "cubox.pro",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874201"
     },
     {
-      "id": 806381073,
-      "text": "当意识完全指向现在，我们只需要处理眼前世界中的信息，不必让思维进入过去或未来。此时，我们也就不必动用自我的功能。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.01",
-      "url": "https://readwise.io/open/806381073"
+      "id": 850874119,
+      "text": "你要问我幸福吗？我想说，有什么能比我认为极其重要的人，也同样把我视为极其重要的人更让我幸福的事呢？",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
+      "author": "cubox.pro",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874119"
     },
     {
-      "id": 806381072,
-      "text": "根据相关研究，近年的神经心理学将人类的自我具有的功能细分成以下几种： \n①人生的记忆。“5年前旅行的时候玩得很开心”“那次邂逅与现在的工作产生了联系”——以情景的形式回忆过去发生的事件。\n②性格的概述。“我很友善”“我是一个内向的人”——以概要的形式粗略把握自己的性格。\n③情绪体验。“我很悲伤”“我很生气”——以情感的形式理解身体感应外界变化时发出的信号。\n④关于事实的知识。“我今年45岁”“我是亚洲人”——理解关于自己的纯粹事实。\n⑤连续性的体验。将现在的自我与过去的自我联系起来，让我们感觉自己是同一个人。\n⑥执行与掌控的感受。让我们感觉自己是身体的主人，且所有的行为和思维都由我的意志决定。\n⑦对内部的监督。监督自己的行为、思维与情感，根据由此获得的信息计划新的行动。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.01",
-      "url": "https://readwise.io/open/806381072"
+      "id": 850874078,
+      "text": "就像费孝通的《乡土中国》里说的：\n\n稳定社会关系的力量，不是感情，而是了解。所谓了解，是指接受着同一的意义体系。同样的刺激会引起同样的反应。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
+      "author": "cubox.pro",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874078"
     },
     {
-      "id": 806381071,
-      "text": "如果失去自我，我们就没有承受痛苦的主体，过去和未来也会消失，剩下的便只有现在。如果自我是一切痛苦的元凶，那么我们自然会认为消除自我更好。",
-      "title": "无：生命的最佳状态",
-      "author": "[日]铃木祐",
-      "date": "2024.11.01",
-      "url": "https://readwise.io/open/806381071"
+      "id": 850874046,
+      "text": "用“自爱”来替代“爱情”，等同于在否认自我价值最根本最本质的社会性质。这种“我们要爱自己”的强制命令，尝试通过自主性来解决人们对“认同”的现实需求，然而认同只能通过一个人承认对他人的依赖来赋予。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
+      "author": "cubox.pro",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874046"
+    },
+    {
+      "id": 850874026,
+      "text": "易洛思在《爱，为什么痛》里说：\n\n自我实现这一理想包含着一种从根本上缺乏稳定的自我监督，因为发展和成长的隐含意义是明天之我必定不同于今日之我。",
+      "title": "Vol.52 爱情制度大转型下，现代人自我实现的爱情困境",
+      "author": "cubox.pro",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850874026"
+    },
+    {
+      "id": 850873789,
+      "text": "「无知也是一种福气。」",
+      "title": "本科生推翻姚期智40年前的猜想，哈希表的平均查询时间竟与填满程度无关",
+      "author": "机器之心",
+      "date": "2025.02.11",
+      "url": "https://readwise.io/open/850873789"
+    },
+    {
+      "id": 850870340,
+      "text": "面对生活的不确定，能够选择信任和坦然面对未知，堪称一份厚礼。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.10",
+      "url": "https://readwise.io/open/850870340"
+    },
+    {
+      "id": 850870339,
+      "text": "心灵成长的很大一部分内容，就是找到面对不确定性的勇气。学会忍耐不知情和不受控的状态，我们就能接触到自己更富智慧的那一面。想要紧握生命，无异于妄想紧握住水。生活如水，其本质就是无常。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.10",
+      "url": "https://readwise.io/open/850870339"
+    },
+    {
+      "id": 850870338,
+      "text": "从很大程度上来说，想要放下我们对控制的需求，保持觉知，需要我们鼓起面对不确定性的勇气。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.10",
+      "url": "https://readwise.io/open/850870338"
+    },
+    {
+      "id": 850870337,
+      "text": "责任，即应对的能力。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.10",
+      "url": "https://readwise.io/open/850870337"
+    },
+    {
+      "id": 850870336,
+      "text": "放下思绪和控制欲，转而用心倾听内心，活在当下，时常在宁谧中休憩，带着信任面对生活。这一切，都是为了探索，看有没有可能寻找到比我们的念头更加真实和更有价值的东西。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.10",
+      "url": "https://readwise.io/open/850870336"
+    },
+    {
+      "id": 850870335,
+      "text": "别忘了给奇迹留点空间",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.09",
+      "url": "https://readwise.io/open/850870335"
+    },
+    {
+      "id": 850870334,
+      "text": "在我看来，想要真正获得人性、精神和超越自我的成长，重点并不在于学会如何应对问题，而在于放下自己的包袱，减少陷入挂碍之心的频率和时长。不要奢望完全摒除挂碍之心，因为只有死人才能做到心如止水。",
+      "title": "我可能错了",
+      "author": "[瑞典]比约恩·纳提科·林德布劳   [瑞典]卡罗琳·班克勒   [瑞典]纳维德·莫迪里",
+      "date": "2025.02.08",
+      "url": "https://readwise.io/open/850870334"
     }
   ]
 }
